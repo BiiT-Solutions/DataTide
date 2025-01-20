@@ -1,0 +1,32 @@
+package com.biit.datatide.core.cadt;
+
+public enum Competence {
+    DISCIPLINE,
+    CLIENT_ORIENTED,
+    ENGAGEMENT,
+    COOPERATION,
+    LEADERSHIP,
+    BUILDING_AND_MAINTAINING,
+    DIRECTION,
+    MULTICULTURAL_SENSITIVITY,
+    JUDGEMENT,
+    INDEPENDENCE,
+    INITIATIVE,
+    GOAL_SETTING,
+    DECISIVENESS,
+    FUTURE,
+    COMMUNICATION_SKILLS,
+    BUSINESS_MINDED,
+    TENACITY,
+    CONSCIENTIOUSNESS,
+    INTERPERSONAL_SENSITIVITY,
+    FLEXIBILITY,
+    PERSUASIVENESS,
+    INNOVATION,
+    PROBLEM_ANALYSIS,
+    PLANIFICATION;
+
+    public String convertToAnswer() {
+        return name().toLowerCase().replace("_", "-");
+    }
+}
