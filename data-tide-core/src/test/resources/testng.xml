@@ -1,0 +1,17 @@
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite thread-count="1" verbose="1" name="BiiT Data Tide Server">
+    <listeners>
+        <listener class-name="com.biit.datatide.core.TestListener"></listener>
+    </listeners>
+
+    <test name="BiiT Data Tide Server" enabled="true" preserve-order="true">
+        <groups>
+            <run>
+                <include name="myEntityTest"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.biit.datatide.core.MyEntityTest"/>
+        </classes>
+    </test>
+</suite>

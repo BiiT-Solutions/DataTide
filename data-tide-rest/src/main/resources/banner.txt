@@ -1,0 +1,15 @@
+${AnsiColor.BRIGHT_YELLOW}${AnsiStyle.BOLD}
+
+
+    _/_/_/                _/                    _/_/_/_/_/  _/        _/
+   _/    _/    _/_/_/  _/_/_/_/    _/_/_/          _/            _/_/_/    _/_/
+  _/    _/  _/    _/    _/      _/    _/          _/      _/  _/    _/  _/_/_/_/
+ _/    _/  _/    _/    _/      _/    _/          _/      _/  _/    _/  _/
+_/_/_/      _/_/_/      _/_/    _/_/_/          _/      _/    _/_/_/    _/_/_/
+
+
+${AnsiColor.CYAN}${AnsiStyle.BOLD}
+::  BiiT Data Tide Server          ::  (v${application.version})
+::  Java                 ::  (v${java.version})
+::  Spring Boot          ::  (v${spring-boot.version})
+${AnsiStyle.NORMAL}
