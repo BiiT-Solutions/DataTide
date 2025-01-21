@@ -50,8 +50,8 @@ public class CadtServices {
 
     @Operation(summary = "Stops the latest process.", security = @SecurityRequirement(name = "bearerAuth"))
     @PreAuthorize("hasAnyAuthority(@securityService.adminPrivilege)")
-    @GetMapping(value = "/stop", produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseStatus(HttpStatus.PROCESSING)
+    @GetMapping(value = "/stop")
+    @ResponseStatus(HttpStatus.OK)
     public void stopProcess(Authentication authentication, HttpServletResponse response) {
         DataTideLogger.warning(this.getClass(), "User '{}' is stopping the process.", authentication.getName());
         cadtController.stopThread();
