@@ -2,6 +2,7 @@ package com.biit.datatide.rest;
 
 import com.biit.datatide.logger.DataTideLogger;
 import com.biit.server.security.providers.UserGuardProvider;
+import com.biit.server.security.rest.UserGuardApi;
 import com.biit.server.security.userguard.UserGuardDatabaseConfigurator;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.servers.Server;
@@ -29,7 +30,8 @@ import org.springframework.web.servlet.DispatcherServlet;
         @PropertySource(value = "file:${EXTERNAL_CONFIG_FILE}", ignoreResourceNotFound = true)
 })
 @ComponentScan(basePackages = {"com.biit.datatide", "com.biit.server", "com.biit.messagebird.client", "com.biit.kafka", "com.biit.usermanager.client"},
-        excludeFilters = {@ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value = {UserGuardProvider.class, UserGuardDatabaseConfigurator.class})})
+        excludeFilters = {@ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, value = {UserGuardProvider.class, UserGuardDatabaseConfigurator.class,
+                UserGuardApi.class})})
 @ConfigurationPropertiesScan({"com.biit.datatide.rest", "com.biit.kafka.config"})
 public class ServicesServer {
     private static final int POOL_SIZE = 20;
