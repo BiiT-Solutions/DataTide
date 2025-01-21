@@ -8,6 +8,9 @@ import com.biit.form.result.QuestionWithValueResult;
 import com.biit.form.result.RepeatableGroupResult;
 import com.biit.persistence.entity.exceptions.FieldTooLongException;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+
 public class CadtGenerator {
 
     private static final String FORM_LABEL = "CADT";
@@ -52,19 +55,23 @@ public class CadtGenerator {
 
     public CadtGenerator() {
         this.form = new FormResult();
-        initForm();
-        populateForm();
     }
 
     public FormResult getForm() {
         return form;
     }
 
-    private void initForm() {
+    public void generateForm(LocalDateTime creationTime) {
+        initForm(creationTime);
+        populateForm();
+    }
+
+    private void initForm(LocalDateTime creationTime) {
         try {
             //form.setOrganization();
             form.setUpdateTime();
             form.setLabel(FORM_LABEL);
+            form.setCreationTime(Timestamp.valueOf(creationTime));
         } catch (FieldTooLongException e) {
             DataTideLogger.errorMessage(this.getClass(), e);
         }
@@ -144,6 +151,7 @@ public class CadtGenerator {
                 questionCompetences.addQuestionValues(competence.convertToAnswer());
             }
 
+            competencesCategory.addChild(questionCompetences);
             form.addChild(competencesCategory);
 
         } catch (Exception e) {

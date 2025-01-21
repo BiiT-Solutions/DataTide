@@ -7,11 +7,13 @@
     <test name="BiiT Data Tide Server" enabled="true" preserve-order="true">
         <groups>
             <run>
-                <include name="myEntityTest"/>
+                <include name="nameTests"/>
+                <include name="cadtGeneratorTests"/>
             </run>
         </groups>
         <classes>
-            <class name="com.biit.datatide.core.MyEntityTest"/>
+            <class name="com.biit.datatide.core.tests.NameTests"/>
+            <class name="com.biit.datatide.core.tests.CadtGeneratorTests"/>
         </classes>
     </test>
 </suite>

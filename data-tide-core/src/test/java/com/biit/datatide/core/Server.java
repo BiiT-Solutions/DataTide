@@ -5,11 +5,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan({"com.biit.datatide"})
-@EnableJpaRepositories({"com.biit.datatide.persistence.repositories"})
 @EntityScan({"com.biit.datatide.persistence.entities"})
 @ComponentScan({"com.biit.datatide", "com.biit.usermanager.client", "com.biit.server.client"})
 public class Server {
