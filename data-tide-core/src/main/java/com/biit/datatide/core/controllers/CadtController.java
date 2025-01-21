@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 public class CadtController {
 
     private static final int PASSWORD_LENGTH = 10;
-    private static final int WAIT_UNTIL_NEXT_FORM = 40;
+    private static final int WAIT_UNTIL_NEXT_FORM = 60;
 
     private final FormEventSender formEventSender;
 
@@ -43,6 +43,11 @@ public class CadtController {
             for (int i = 0; i < number; i++) {
                 //Create User.
                 final IAuthenticatedUser user = createUser(createdBy);
+
+                if (user == null) {
+                    DataTideLogger.warning(this.getClass(), "User creation failed.");
+                    continue;
+                }
 
                 //Create Form
                 final FormResult formResult = generateForm(user);
@@ -68,6 +73,11 @@ public class CadtController {
             //Create User.
             final IAuthenticatedUser user = createUser(createdBy);
 
+            if (user == null) {
+                DataTideLogger.warning(this.getClass(), "User creation failed.");
+                continue;
+            }
+
             //Create Form
             forms.add(generateForm(user));
 
@@ -86,11 +96,10 @@ public class CadtController {
         final String lastname = nameProvider.getLastname();
         final String username = nameProvider.getUsername(name, lastname);
         final String email = nameProvider.getEmail(name, lastname);
-        try {
-            userManagerClient.findByUsername(username);
+        if (userManagerClient.usernameExists(username)) {
             DataTideLogger.warning(this.getClass(), "User '{}' already exists!", username);
             return createUser(createdBy);
-        } catch (Exception e) {
+        } else {
             try {
                 final IAuthenticatedUser user = userManagerClient.create(new CreateUserRequest(username, email, name, lastname,
                         RandomPasswordGenerator.generateRandomPassword(PASSWORD_LENGTH), null), createdBy);
@@ -100,7 +109,12 @@ public class CadtController {
                 }
                 return user;
             } catch (Exception ex) {
-                return createUser(createdBy);
+                try {
+                    TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
+                    return createUser(createdBy);
+                } catch (InterruptedException ignored) {
+                    return null;
+                }
             }
         }
     }
