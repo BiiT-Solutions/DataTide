@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Random;
@@ -43,7 +44,11 @@ public class NameProvider {
         try {
             initDataFromFolder();
         } catch (Exception e) {
-            DataTideLogger.errorMessage(this.getClass(), e);
+            if (e instanceof NoSuchFileException) {
+                DataTideLogger.warning(this.getClass(), e.getMessage());
+            } else {
+                DataTideLogger.errorMessage(this.getClass(), e);
+            }
             initDataFromResources();
         }
     }
