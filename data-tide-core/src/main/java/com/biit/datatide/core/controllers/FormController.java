@@ -1,0 +1,91 @@
+package com.biit.datatide.core.controllers;
+
+import com.biit.datatide.core.cadt.CadtGenerator;
+import com.biit.datatide.core.kafka.FormEventSender;
+import com.biit.datatide.core.providers.NameProvider;
+import com.biit.datatide.logger.DataTideLogger;
+import com.biit.form.result.FormResult;
+import com.biit.server.security.CreateUserRequest;
+import com.biit.server.security.IAuthenticatedUser;
+import com.biit.usermanager.client.providers.UserManagerClient;
+import com.biit.utils.string.RandomPasswordGenerator;
+import org.springframework.stereotype.Controller;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+@Controller
+public class FormController {
+
+    private static final int PASSWORD_LENGTH = 10;
+    private static final int WAIT_UNTIL_NEXT_FORM = 40;
+
+    private final FormEventSender formEventSender;
+
+    private final UserManagerClient userManagerClient;
+
+    private final NameProvider nameProvider;
+
+    public FormController(FormEventSender formEventSender, UserManagerClient userManagerClient, NameProvider nameProvider) {
+
+        this.formEventSender = formEventSender;
+        this.userManagerClient = userManagerClient;
+        this.nameProvider = nameProvider;
+    }
+
+
+    public void sendFormsEvents(int number, String createdBy) {
+        final List<FormResult> forms = generateForms(number, createdBy);
+        //formEventSender.sendFormResultEvents();
+    }
+
+
+    public List<FormResult> generateForms(int number, String createdBy) {
+        final List<FormResult> forms = new ArrayList<>();
+        for (int i = 0; i < number; i++) {
+            //Create User.
+            final IAuthenticatedUser user = createUser(createdBy);
+
+            //Create Form
+            forms.add(generateForm(user));
+
+            try {
+                TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return forms;
+    }
+
+
+    private IAuthenticatedUser createUser(String createdBy) {
+        final String name = nameProvider.getName();
+        final String lastname = nameProvider.getLastname();
+        final String username = nameProvider.getUsername(name, lastname);
+        final String email = nameProvider.getEmail(name, lastname);
+        try {
+            userManagerClient.findByUsername(username);
+            DataTideLogger.warning(this.getClass(), "User '{}' already exists!", username);
+            return createUser(createdBy);
+        } catch (Exception e) {
+            try {
+                return userManagerClient.create(new CreateUserRequest(username, email, name, lastname,
+                        RandomPasswordGenerator.generateRandomPassword(PASSWORD_LENGTH), null), createdBy);
+            } catch (Exception ex) {
+                return createUser(createdBy);
+            }
+        }
+    }
+
+
+    public FormResult generateForm(IAuthenticatedUser submitter) {
+        final CadtGenerator cadtGenerator = new CadtGenerator();
+        cadtGenerator.generateForm(LocalDateTime.now());
+        final FormResult formResult = cadtGenerator.getForm();
+        formResult.setSubmittedBy(submitter.getUsername());
+        return formResult;
+    }
+}
