@@ -1,6 +1,7 @@
 package com.biit.datatide.core.controllers;
 
 import com.biit.datatide.core.cadt.CadtGenerator;
+import com.biit.datatide.core.cadt.StatusReport;
 import com.biit.datatide.core.kafka.FormEventSender;
 import com.biit.datatide.core.providers.NameProvider;
 import com.biit.datatide.logger.DataTideLogger;
@@ -29,8 +30,9 @@ public class CadtController {
 
     private final NameProvider nameProvider;
 
-    public CadtController(FormEventSender formEventSender, UserManagerClient userManagerClient, NameProvider nameProvider) {
+    private StatusReport statusReport;
 
+    public CadtController(FormEventSender formEventSender, UserManagerClient userManagerClient, NameProvider nameProvider) {
         this.formEventSender = formEventSender;
         this.userManagerClient = userManagerClient;
         this.nameProvider = nameProvider;
@@ -38,15 +40,20 @@ public class CadtController {
 
 
     public void sendFormsEvents(int number, String createdBy) {
+        statusReport = new StatusReport();
+        statusReport.setTotal(number);
+        statusReport.setStartedBy(createdBy);
         new Thread(() -> {
             DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
             for (int i = 0; i < number; i++) {
                 DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i, number);
+                statusReport.setCurrentIteration(i);
                 //Create User.
                 final IAuthenticatedUser user = createUser(createdBy);
 
                 if (user == null) {
                     DataTideLogger.warning(this.getClass(), "User creation failed.");
+                    statusReport.increaseFailures();
                     continue;
                 }
 
@@ -57,11 +64,13 @@ public class CadtController {
                 formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
 
                 DataTideLogger.debug(this.getClass(), "CADT form from '{}' has been sent.", user.getUsername());
+                statusReport.increaseSuccess();
 
                 try {
                     DataTideLogger.debug(this.getClass(), "Waiting....");
                     TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
                 } catch (InterruptedException e) {
+                    statusReport.increaseFailures();
                     throw new RuntimeException(e);
                 }
             }
@@ -128,5 +137,10 @@ public class CadtController {
         final FormResult formResult = cadtGenerator.getForm();
         formResult.setSubmittedBy(submitter.getUsername());
         return formResult;
+    }
+
+
+    public StatusReport getStatusReport() {
+        return statusReport;
     }
 }
