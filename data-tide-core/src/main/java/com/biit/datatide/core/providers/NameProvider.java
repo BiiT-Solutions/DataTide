@@ -63,11 +63,11 @@ public class NameProvider {
     }
 
     public String getUsername(String name, String lastname) {
-        return (name + lastname).replaceAll("/[^a-zA-Z0-9]/g", "");
+        return (name + lastname).replaceAll("[^a-zA-Z0-9]", "");
     }
 
     public String getEmail(String name, String lastname) {
-        return (name + lastname).toLowerCase().replaceAll("/[^a-zA-Z0-9]/g", ".") + EMAIL_DOMAIN;
+        return (name.trim() + "." + lastname.trim()).toLowerCase().replaceAll("[^a-zA-Z0-9]", ".") + EMAIL_DOMAIN;
     }
 
     public List<String> getMaleNames() {

@@ -5,6 +5,7 @@ import com.biit.datatide.core.kafka.FormEventSender;
 import com.biit.datatide.core.providers.NameProvider;
 import com.biit.datatide.logger.DataTideLogger;
 import com.biit.form.result.FormResult;
+import com.biit.server.exceptions.InvalidRequestException;
 import com.biit.server.security.CreateUserRequest;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.usermanager.client.providers.UserManagerClient;
@@ -45,7 +46,9 @@ public class CadtController {
             final FormResult formResult = generateForm(user);
 
             //Send form
-            formEventSender.sendFormResultEvents(formResult, createdBy, null, null);
+            formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
+
+            DataTideLogger.info(this.getClass(), "CADT form from '{}' has been sent.", user.getUsername());
 
             try {
                 TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
@@ -86,8 +89,13 @@ public class CadtController {
             return createUser(createdBy);
         } catch (Exception e) {
             try {
-                return userManagerClient.create(new CreateUserRequest(username, email, name, lastname,
+                final IAuthenticatedUser user = userManagerClient.create(new CreateUserRequest(username, email, name, lastname,
                         RandomPasswordGenerator.generateRandomPassword(PASSWORD_LENGTH), null), createdBy);
+                DataTideLogger.info(this.getClass(), "User '{}' has been created!", user);
+                if (user.getUsername() == null) {
+                    throw new InvalidRequestException(this.getClass(), "User generation failed!");
+                }
+                return user;
             } catch (Exception ex) {
                 return createUser(createdBy);
             }
