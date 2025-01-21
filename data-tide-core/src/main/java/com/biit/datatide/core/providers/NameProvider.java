@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Random;
@@ -68,13 +67,13 @@ public class NameProvider {
 
     private void initDataFromFolder() throws IOException {
         DataTideLogger.info(this.getClass(), "Reading files from '" + outputFolder + "'.");
-        final String maleNamesContent = Files.readString(Path.of(URI.create(outputFolder + File.separator + MALE_NAMES_FILE)));
+        final String maleNamesContent = Files.readString(Paths.get(outputFolder + File.separator + MALE_NAMES_FILE));
         maleNames = Stream.of(maleNamesContent.split(",", -1)).map(String::trim).toList();
 
-        final String femaleNamesContent = Files.readString(Path.of(URI.create(outputFolder + File.separator + FEMALE_NAMES_FILE)));
+        final String femaleNamesContent = Files.readString(Paths.get(outputFolder + File.separator + FEMALE_NAMES_FILE));
         femaleNames = Stream.of(femaleNamesContent.split(",", -1)).map(String::trim).toList();
 
-        final String lastNamesContent = Files.readString(Path.of(URI.create(outputFolder + File.separator + LASTNAMES_FILE)));
+        final String lastNamesContent = Files.readString(Paths.get(outputFolder + File.separator + LASTNAMES_FILE));
         lastNames = Stream.of(lastNamesContent.split(",", -1)).map(String::trim).toList();
     }
 
