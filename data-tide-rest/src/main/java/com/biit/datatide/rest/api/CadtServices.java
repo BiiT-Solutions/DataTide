@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -26,11 +27,12 @@ public class CadtServices {
 
 
     @Operation(summary = "Generates a number of cadt forms and send them to kafka.", security = @SecurityRequirement(name = "bearerAuth"))
+    @PreAuthorize("hasAnyAuthority(@securityService.adminPrivilege)")
     @PutMapping(value = "/generate/{number}", produces = MediaType.APPLICATION_ATOM_XML_VALUE)
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void createCadtForms(@Parameter(description = "Number of CADT forms to be generated.")
                                 @PathVariable("number") int number,
                                 Authentication authentication, HttpServletResponse response) {
-        cadtController.generateForms(number, authentication.getName());
+        cadtController.sendFormsEvents(number, authentication.getName());
     }
 }

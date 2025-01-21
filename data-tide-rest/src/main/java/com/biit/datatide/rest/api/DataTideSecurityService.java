@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 public class DataTideSecurityService extends SecurityService {
 
     private static final String VIEWER = "DATATIDE_VIEWER";
-    private static final String ADMIN = "DATATIDE";
+    private static final String ADMIN = "DATATIDE_ADMIN";
     private static final String EDITOR = "DATATIDE_EDITOR";
 
     private String viewerPrivilege = null;
