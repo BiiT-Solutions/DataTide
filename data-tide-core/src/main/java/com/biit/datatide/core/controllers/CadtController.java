@@ -38,6 +38,7 @@ public class CadtController {
 
 
     public void sendFormsEvents(int number, String createdBy) {
+        DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
         for (int i = 0; i < number; i++) {
             //Create User.
             final IAuthenticatedUser user = createUser(createdBy);
