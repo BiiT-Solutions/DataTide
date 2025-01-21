@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Controller
 public class CadtController {
@@ -32,6 +33,8 @@ public class CadtController {
 
     private StatusReport statusReport;
 
+    private final AtomicBoolean running = new AtomicBoolean(false);
+
     public CadtController(FormEventSender formEventSender, UserManagerClient userManagerClient, NameProvider nameProvider) {
         this.formEventSender = formEventSender;
         this.userManagerClient = userManagerClient;
@@ -40,41 +43,53 @@ public class CadtController {
 
 
     public void sendFormsEvents(int number, String createdBy) {
-        statusReport = new StatusReport();
-        statusReport.setTotal(number);
-        statusReport.setStartedBy(createdBy);
-        new Thread(() -> {
-            DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
-            for (int i = 0; i < number; i++) {
-                DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i, number);
-                statusReport.setCurrentIteration(i);
-                //Create User.
-                final IAuthenticatedUser user = createUser(createdBy);
+        if (!running.get()) {
+            statusReport = new StatusReport();
+            statusReport.setTotal(number);
+            statusReport.setStartedBy(createdBy);
 
-                if (user == null) {
-                    DataTideLogger.warning(this.getClass(), "User creation failed.");
-                    statusReport.increaseFailures();
-                    continue;
+            new Thread(() -> {
+                running.set(true);
+                DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
+                for (int i = 0; i < number && running.get(); i++) {
+                    DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i, number);
+                    statusReport.setCurrentIteration(i);
+                    //Create User.
+                    final IAuthenticatedUser user = createUser(createdBy);
+
+                    if (user == null) {
+                        DataTideLogger.warning(this.getClass(), "User creation failed.");
+                        statusReport.increaseFailures();
+                        continue;
+                    }
+
+                    //Create Form
+                    final FormResult formResult = generateForm(user);
+
+                    //Send form
+                    formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
+
+                    DataTideLogger.debug(this.getClass(), "CADT form from '{}' has been sent.", user.getUsername());
+                    statusReport.increaseSuccess();
+
+                    try {
+                        DataTideLogger.debug(this.getClass(), "Waiting....");
+                        TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
+                    } catch (InterruptedException e) {
+                        statusReport.increaseFailures();
+                        running.set(false);
+                        throw new RuntimeException(e);
+                    }
                 }
-
-                //Create Form
-                final FormResult formResult = generateForm(user);
-
-                //Send form
-                formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
-
-                DataTideLogger.debug(this.getClass(), "CADT form from '{}' has been sent.", user.getUsername());
-                statusReport.increaseSuccess();
-
-                try {
-                    DataTideLogger.debug(this.getClass(), "Waiting....");
-                    TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
-                } catch (InterruptedException e) {
-                    statusReport.increaseFailures();
-                    throw new RuntimeException(e);
+                if (!running.get()) {
+                    DataTideLogger.warning(this.getClass(), "Process finished...");
+                    DataTideLogger.info(this.getClass(), statusReport.toString());
                 }
-            }
-        }).start();
+                running.set(false);
+            }).start();
+        } else {
+            DataTideLogger.info(this.getClass(), "Process already running. Stop it first!");
+        }
     }
 
 
@@ -142,5 +157,10 @@ public class CadtController {
 
     public StatusReport getStatusReport() {
         return statusReport;
+    }
+
+
+    public void stopThread() {
+        running.set(false);
     }
 }
