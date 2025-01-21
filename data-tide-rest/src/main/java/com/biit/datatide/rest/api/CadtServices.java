@@ -2,6 +2,7 @@ package com.biit.datatide.rest.api;
 
 import com.biit.datatide.core.cadt.StatusReport;
 import com.biit.datatide.core.controllers.CadtController;
+import com.biit.datatide.logger.DataTideLogger;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -44,5 +45,15 @@ public class CadtServices {
     @ResponseStatus(HttpStatus.OK)
     public StatusReport getStatus(Authentication authentication, HttpServletResponse response) {
         return cadtController.getStatusReport();
+    }
+
+
+    @Operation(summary = "Stops the latest process.", security = @SecurityRequirement(name = "bearerAuth"))
+    @PreAuthorize("hasAnyAuthority(@securityService.adminPrivilege)")
+    @GetMapping(value = "/stop", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.PROCESSING)
+    public void stopProcess(Authentication authentication, HttpServletResponse response) {
+        DataTideLogger.warning(this.getClass(), "User '{}' is stopping the process.", authentication.getName());
+        cadtController.stopThread();
     }
 }

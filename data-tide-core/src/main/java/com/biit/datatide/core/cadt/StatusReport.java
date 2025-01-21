@@ -67,4 +67,15 @@ public class StatusReport {
     public void increaseFailures() {
         this.failures++;
     }
+
+    @Override
+    public String toString() {
+        return "StatusReport{"
+                + "currentIteration=" + currentIteration
+                + ", total=" + total
+                + ", success=" + success
+                + ", failures=" + failures
+                + ", startedBy='" + startedBy + '\''
+                + '}';
+    }
 }
