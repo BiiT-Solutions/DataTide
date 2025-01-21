@@ -1,0 +1,36 @@
+package com.biit.datatide.rest.api;
+
+import com.biit.datatide.core.controllers.CadtController;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/cadt")
+public class CadtServices {
+
+    private final CadtController cadtController;
+
+    public CadtServices(CadtController cadtController) {
+        this.cadtController = cadtController;
+    }
+
+
+    @Operation(summary = "Generates a number of cadt forms and send them to kafka.", security = @SecurityRequirement(name = "bearerAuth"))
+    @PutMapping(value = "/generate/{number}", produces = MediaType.APPLICATION_ATOM_XML_VALUE)
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void createCadtForms(@Parameter(description = "Number of CADT forms to be generated.")
+                                @PathVariable("number") int number,
+                                Authentication authentication, HttpServletResponse response) {
+        cadtController.generateForms(number, authentication.getName());
+    }
+}

@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 @Controller
-public class FormController {
+public class CadtController {
 
     private static final int PASSWORD_LENGTH = 10;
     private static final int WAIT_UNTIL_NEXT_FORM = 40;
@@ -28,7 +28,7 @@ public class FormController {
 
     private final NameProvider nameProvider;
 
-    public FormController(FormEventSender formEventSender, UserManagerClient userManagerClient, NameProvider nameProvider) {
+    public CadtController(FormEventSender formEventSender, UserManagerClient userManagerClient, NameProvider nameProvider) {
 
         this.formEventSender = formEventSender;
         this.userManagerClient = userManagerClient;
@@ -37,8 +37,22 @@ public class FormController {
 
 
     public void sendFormsEvents(int number, String createdBy) {
-        final List<FormResult> forms = generateForms(number, createdBy);
-        //formEventSender.sendFormResultEvents();
+        for (int i = 0; i < number; i++) {
+            //Create User.
+            final IAuthenticatedUser user = createUser(createdBy);
+
+            //Create Form
+            final FormResult formResult = generateForm(user);
+
+            //Send form
+            formEventSender.sendFormResultEvents(formResult, createdBy, null, null);
+
+            try {
+                TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 
 

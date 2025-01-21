@@ -9,9 +9,9 @@ import org.springframework.stereotype.Service;
 @Service("securityService")
 public class DataTideSecurityService extends SecurityService {
 
-    private static final String VIEWER = "DataTide_VIEWER";
-    private static final String ADMIN = "DataTide_ADMIN";
-    private static final String EDITOR = "DataTide_EDITOR";
+    private static final String VIEWER = "DATATIDE_VIEWER";
+    private static final String ADMIN = "DATATIDE";
+    private static final String EDITOR = "DATATIDE_EDITOR";
 
     private String viewerPrivilege = null;
     private String adminPrivilege = null;

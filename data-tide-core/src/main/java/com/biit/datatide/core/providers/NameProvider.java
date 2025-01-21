@@ -35,16 +35,16 @@ public class NameProvider {
 
     @PostConstruct
     public void init() throws URISyntaxException, IOException {
-        final String maleNamesContent = new String(Files.readAllBytes(Paths.get(getClass().getClassLoader()
-                .getResource(NAMES_FOLDER + File.separator + MALE_NAMES_FILE).toURI())));
+        final String maleNamesContent = Files.readString(Paths.get(getClass().getClassLoader()
+                .getResource(NAMES_FOLDER + File.separator + MALE_NAMES_FILE).toURI()));
         maleNames = Stream.of(maleNamesContent.split(",", -1)).map(String::trim).toList();
 
-        final String femaleNamesContent = new String(Files.readAllBytes(Paths.get(getClass().getClassLoader()
-                .getResource(NAMES_FOLDER + File.separator + FEMALE_NAMES_FILE).toURI())));
+        final String femaleNamesContent = Files.readString(Paths.get(getClass().getClassLoader()
+                .getResource(NAMES_FOLDER + File.separator + FEMALE_NAMES_FILE).toURI()));
         femaleNames = Stream.of(femaleNamesContent.split(",", -1)).map(String::trim).toList();
 
-        final String lastNamesContent = new String(Files.readAllBytes(Paths.get(getClass().getClassLoader()
-                .getResource(NAMES_FOLDER + File.separator + LASTNAMES_FILE).toURI())));
+        final String lastNamesContent = Files.readString(Paths.get(getClass().getClassLoader()
+                .getResource(NAMES_FOLDER + File.separator + LASTNAMES_FILE).toURI()));
         lastNames = Stream.of(lastNamesContent.split(",", -1)).map(String::trim).toList();
     }
 
