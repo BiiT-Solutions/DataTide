@@ -1,5 +1,6 @@
 package com.biit.datatide.core.providers;
 
+import com.biit.datatide.logger.DataTideLogger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -44,6 +45,7 @@ public class NameProvider {
         try {
             initDataFromFolder();
         } catch (Exception e) {
+            DataTideLogger.errorMessage(this.getClass(), e);
             initDataFromResources();
         }
     }
@@ -65,6 +67,7 @@ public class NameProvider {
 
 
     private void initDataFromFolder() throws IOException {
+        DataTideLogger.info(this.getClass(), "Reading files from '" + outputFolder + "'.");
         final String maleNamesContent = Files.readString(Path.of(URI.create(outputFolder + File.separator + MALE_NAMES_FILE)));
         maleNames = Stream.of(maleNamesContent.split(",", -1)).map(String::trim).toList();
 
