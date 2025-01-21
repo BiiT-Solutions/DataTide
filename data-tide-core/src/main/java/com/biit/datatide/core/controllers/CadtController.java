@@ -38,25 +38,27 @@ public class CadtController {
 
 
     public void sendFormsEvents(int number, String createdBy) {
-        DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
-        for (int i = 0; i < number; i++) {
-            //Create User.
-            final IAuthenticatedUser user = createUser(createdBy);
+        new Thread(() -> {
+            DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
+            for (int i = 0; i < number; i++) {
+                //Create User.
+                final IAuthenticatedUser user = createUser(createdBy);
 
-            //Create Form
-            final FormResult formResult = generateForm(user);
+                //Create Form
+                final FormResult formResult = generateForm(user);
 
-            //Send form
-            formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
+                //Send form
+                formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
 
-            DataTideLogger.info(this.getClass(), "CADT form from '{}' has been sent.", user.getUsername());
+                DataTideLogger.info(this.getClass(), "CADT form from '{}' has been sent.", user.getUsername());
 
-            try {
-                TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+                try {
+                    TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
             }
-        }
+        }).start();
     }
 
 
