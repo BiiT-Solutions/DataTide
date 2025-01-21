@@ -1,12 +1,15 @@
 package com.biit.datatide.core.providers;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Random;
@@ -30,11 +33,23 @@ public class NameProvider {
     private List<String> femaleNames;
     private List<String> lastNames;
 
+    @Value("${name.samples}")
+    private String outputFolder;
+
     public NameProvider() {
     }
 
     @PostConstruct
     public void init() throws URISyntaxException, IOException {
+        try {
+            initDataFromFolder();
+        } catch (Exception e) {
+            initDataFromResources();
+        }
+    }
+
+
+    private void initDataFromResources() throws URISyntaxException, IOException {
         final String maleNamesContent = Files.readString(Paths.get(getClass().getClassLoader()
                 .getResource(NAMES_FOLDER + File.separator + MALE_NAMES_FILE).toURI()));
         maleNames = Stream.of(maleNamesContent.split(",", -1)).map(String::trim).toList();
@@ -45,6 +60,18 @@ public class NameProvider {
 
         final String lastNamesContent = Files.readString(Paths.get(getClass().getClassLoader()
                 .getResource(NAMES_FOLDER + File.separator + LASTNAMES_FILE).toURI()));
+        lastNames = Stream.of(lastNamesContent.split(",", -1)).map(String::trim).toList();
+    }
+
+
+    private void initDataFromFolder() throws IOException {
+        final String maleNamesContent = Files.readString(Path.of(URI.create(outputFolder + File.separator + MALE_NAMES_FILE)));
+        maleNames = Stream.of(maleNamesContent.split(",", -1)).map(String::trim).toList();
+
+        final String femaleNamesContent = Files.readString(Path.of(URI.create(outputFolder + File.separator + FEMALE_NAMES_FILE)));
+        femaleNames = Stream.of(femaleNamesContent.split(",", -1)).map(String::trim).toList();
+
+        final String lastNamesContent = Files.readString(Path.of(URI.create(outputFolder + File.separator + LASTNAMES_FILE)));
         lastNames = Stream.of(lastNamesContent.split(",", -1)).map(String::trim).toList();
     }
 
