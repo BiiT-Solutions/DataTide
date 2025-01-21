@@ -20,8 +20,8 @@
     </modules>
 
     <scm>
-        <connection>scm:git:git.biit-solutions.com:Java/DataTideServer.git</connection>
-        <developerConnection>scm:git:git.biit-solutions.com:Java/DataTideServer.git</developerConnection>
+        <connection>scm:git:git.biit-solutions.com:Java/DataTide.git</connection>
+        <developerConnection>scm:git:git.biit-solutions.com:Java/DataTide.git</developerConnection>
         <tag>BiiT Data Tide Server</tag>
     </scm>
 
