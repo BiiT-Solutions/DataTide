@@ -45,7 +45,7 @@ public class NameProvider {
             initDataFromFolder();
         } catch (Exception e) {
             if (e instanceof NoSuchFileException) {
-                DataTideLogger.warning(this.getClass(), e.getMessage());
+                DataTideLogger.warning(this.getClass(), "File '" + e.getMessage() + "' not found!");
             } else {
                 DataTideLogger.errorMessage(this.getClass(), e);
             }
