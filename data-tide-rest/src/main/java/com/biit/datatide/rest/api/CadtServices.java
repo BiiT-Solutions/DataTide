@@ -1,5 +1,6 @@
 package com.biit.datatide.rest.api;
 
+import com.biit.datatide.core.cadt.StatusReport;
 import com.biit.datatide.core.controllers.CadtController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,11 +30,19 @@ public class CadtServices {
 
     @Operation(summary = "Generates a number of cadt forms and send them to kafka.", security = @SecurityRequirement(name = "bearerAuth"))
     @PreAuthorize("hasAnyAuthority(@securityService.adminPrivilege)")
-    @PutMapping(value = "/generate/{number}", produces = MediaType.APPLICATION_ATOM_XML_VALUE)
+    @PutMapping(value = "/generate/{number}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void createCadtForms(@Parameter(description = "Number of CADT forms to be generated.")
                                 @PathVariable("number") int number,
                                 Authentication authentication, HttpServletResponse response) {
         cadtController.sendFormsEvents(number, authentication.getName());
+    }
+
+    @Operation(summary = "Returns the status of the latest process.", security = @SecurityRequirement(name = "bearerAuth"))
+    @PreAuthorize("hasAnyAuthority(@securityService.adminPrivilege)")
+    @GetMapping(value = "/status", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    public StatusReport getStatus(Authentication authentication, HttpServletResponse response) {
+        return cadtController.getStatusReport();
     }
 }
