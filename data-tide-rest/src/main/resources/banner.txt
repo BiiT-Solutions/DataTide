@@ -1,4 +1,4 @@
-${AnsiColor.BRIGHT_YELLOW}${AnsiStyle.BOLD}
+${AnsiColor.BRIGHT_BLUE}${AnsiStyle.BOLD}
 
 
     _/_/_/                _/                    _/_/_/_/_/  _/        _/
@@ -9,7 +9,7 @@ _/_/_/      _/_/_/      _/_/    _/_/_/          _/      _/    _/_/_/    _/_/_/
 
 
 ${AnsiColor.CYAN}${AnsiStyle.BOLD}
-::  BiiT Data Tide Server          ::  (v${application.version})
+::  Data Tide Server     ::  (v${application.version})
 ::  Java                 ::  (v${java.version})
 ::  Spring Boot          ::  (v${spring-boot.version})
 ${AnsiStyle.NORMAL}
