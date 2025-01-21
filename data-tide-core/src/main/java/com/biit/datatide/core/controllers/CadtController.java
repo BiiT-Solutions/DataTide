@@ -1,6 +1,7 @@
 package com.biit.datatide.core.controllers;
 
 import com.biit.datatide.core.cadt.CadtGenerator;
+import com.biit.datatide.core.cadt.Status;
 import com.biit.datatide.core.cadt.StatusReport;
 import com.biit.datatide.core.kafka.FormEventSender;
 import com.biit.datatide.core.providers.NameProvider;
@@ -50,6 +51,7 @@ public class CadtController {
 
             new Thread(() -> {
                 running.set(true);
+                statusReport.setStatus(Status.RUNNING);
                 DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
                 for (int i = 0; i < number && running.get(); i++) {
                     DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i, number);
@@ -78,6 +80,7 @@ public class CadtController {
                     } catch (InterruptedException e) {
                         statusReport.increaseFailures();
                         running.set(false);
+                        statusReport.setStatus(Status.STOPPED);
                         throw new RuntimeException(e);
                     }
                 }
@@ -86,6 +89,7 @@ public class CadtController {
                     DataTideLogger.info(this.getClass(), statusReport.toString());
                 }
                 running.set(false);
+                statusReport.setStatus(Status.STOPPED);
             }).start();
         } else {
             DataTideLogger.info(this.getClass(), "Process already running. Stop it first!");

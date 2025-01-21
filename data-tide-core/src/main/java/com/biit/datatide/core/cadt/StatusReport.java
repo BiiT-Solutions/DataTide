@@ -7,6 +7,7 @@ public class StatusReport {
     private int success;
     private int failures;
     private String startedBy;
+    private Status status;
 
     public StatusReport() {
         reset();
@@ -18,6 +19,7 @@ public class StatusReport {
         setSuccess(0);
         setFailures(0);
         setStartedBy(null);
+        setStatus(Status.STOPPED);
     }
 
     public int getCurrentIteration() {
@@ -68,6 +70,14 @@ public class StatusReport {
         this.failures++;
     }
 
+    public Status getStatus() {
+        return status;
+    }
+
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
     @Override
     public String toString() {
         return "StatusReport{"
@@ -76,6 +86,7 @@ public class StatusReport {
                 + ", success=" + success
                 + ", failures=" + failures
                 + ", startedBy='" + startedBy + '\''
+                + ", status='" + status + '\''
                 + '}';
     }
 }
