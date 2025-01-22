@@ -83,17 +83,27 @@ public class NameProvider {
 
 
     public String getName() {
+        final String name;
         if (RANDOM.nextInt(PERCENTAGE) < MALE_PERCENTAGE) {
-            return maleNames.get(RANDOM.nextInt(maleNames.size()));
+            name = maleNames.get(RANDOM.nextInt(maleNames.size()));
         } else {
-            return femaleNames.get(RANDOM.nextInt(femaleNames.size()));
+            name = femaleNames.get(RANDOM.nextInt(femaleNames.size()));
         }
+        if (name == null || name.isBlank()) {
+            return getName();
+        }
+        return name;
     }
 
 
     public String getLastname() {
-        return lastNames.get(RANDOM.nextInt(lastNames.size()));
+        final String lastname = lastNames.get(RANDOM.nextInt(lastNames.size()));
+        if (lastname == null || lastname.isBlank()) {
+            return getLastname();
+        }
+        return lastname;
     }
+
 
     public String getUsername(String name, String lastname) {
         return (name + lastname).replaceAll("[^a-zA-Z0-9]", "");
