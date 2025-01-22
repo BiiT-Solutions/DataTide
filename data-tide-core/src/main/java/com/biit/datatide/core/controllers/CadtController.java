@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class CadtController {
 
     private static final int PASSWORD_LENGTH = 10;
-    private static final int WAIT_UNTIL_NEXT_FORM = 60;
+    private static final int WAIT_UNTIL_NEXT_FORM = 40;
 
     private final FormEventSender formEventSender;
 
@@ -55,7 +55,7 @@ public class CadtController {
                 DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
                 for (int i = 0; i < number && running.get(); i++) {
                     DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i, number);
-                    statusReport.setCurrentIteration(i);
+                    statusReport.setCurrentIteration(i + 1);
                     //Create User.
                     final IAuthenticatedUser user = createUser(createdBy);
 
@@ -80,16 +80,18 @@ public class CadtController {
                     } catch (InterruptedException e) {
                         statusReport.increaseFailures();
                         running.set(false);
-                        statusReport.setStatus(Status.STOPPED);
+                        statusReport.setStatus(Status.FAILED);
                         throw new RuntimeException(e);
                     }
                 }
                 if (!running.get()) {
-                    DataTideLogger.warning(this.getClass(), "Process finished...");
+                    DataTideLogger.warning(this.getClass(), "Process stopped...");
                     DataTideLogger.info(this.getClass(), statusReport.toString());
+                    statusReport.setStatus(Status.STOPPED);
+                } else {
+                    statusReport.setStatus(Status.FINISHED);
                 }
                 running.set(false);
-                statusReport.setStatus(Status.STOPPED);
             }).start();
         } else {
             DataTideLogger.info(this.getClass(), "Process already running. Stop it first!");
