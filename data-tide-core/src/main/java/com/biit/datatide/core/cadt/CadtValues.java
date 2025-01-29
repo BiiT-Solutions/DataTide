@@ -59,7 +59,9 @@ public final class CadtValues {
         int count = 0;
         for (Competence competence : Competence.values()) {
             if ((!selectedInspirationArchetypes.isEmpty() && selectedInspirationArchetypes.get(0).getCompetences().contains(competence))
-                    || (selectedInspirationArchetypes.size() > 2 && selectedInspirationArchetypes.get(1).getCompetences().contains(competence))) {
+                    || (selectedInspirationArchetypes.size() > 2 && selectedInspirationArchetypes.get(1).getCompetences().contains(competence))
+                    || ((!selectedStructureArchetypes.isEmpty() && selectedStructureArchetypes.get(0).getCompetences().contains(competence))
+                    || (selectedStructureArchetypes.size() > 2 && selectedStructureArchetypes.get(1).getCompetences().contains(competence)))) {
                 count += WEIGHT_COMPETENCE_FROM_SELECTED_ARCHETYPE;
                 competenceProbability.put(count, competence);
             } else if (!INSPIRATION_COMPETENCES.contains(competence) && !STRUCTURE_COMPETENCES.contains(competence)) {
