@@ -54,7 +54,7 @@ public class CadtController {
                 statusReport.setStatus(Status.RUNNING);
                 DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
                 for (int i = 0; i < number && running.get(); i++) {
-                    DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i, number);
+                    DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i + 1, number);
                     statusReport.setCurrentIteration(i + 1);
                     //Create User.
                     final IAuthenticatedUser user = createUser(createdBy);
