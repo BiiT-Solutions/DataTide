@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 public class CadtGenerator {
 
     private static final String FORM_LABEL = "CADT";
+    private static final Integer FORM_VERSION = 2;
 
     private static final String ARCHETYPES_CATEGORY_NAME = "archetype";
     private static final String ARCHETYPES_CATEGORY_LABEL = "Archetype cards";
@@ -71,6 +72,7 @@ public class CadtGenerator {
             //form.setOrganization();
             form.setUpdateTime();
             form.setLabel(FORM_LABEL);
+            form.setVersion(FORM_VERSION);
             form.setCreationTime(Timestamp.valueOf(creationTime));
         } catch (FieldTooLongException e) {
             DataTideLogger.errorMessage(this.getClass(), e);
