@@ -30,7 +30,7 @@ public class FormEventSender {
         if (kafkaTemplate != null && sendTopic != null && !sendTopic.isEmpty()) {
             //Send the complete svg as an event.
             kafkaTemplate.send(sendTopic, eventConverter.getFormEvent(formResult, executedBy, organization, sessionId));
-            EventsLogger.debug(this.getClass().getName(), "Event with form '{}' from '{}' send!",
+            EventsLogger.info(this.getClass().getName(), "Event with form '{}' from '{}' send!",
                     formResult.getLabel(), executedBy);
         } else {
             EventsLogger.warning(this.getClass().getName(), "Send topic not defined!");
