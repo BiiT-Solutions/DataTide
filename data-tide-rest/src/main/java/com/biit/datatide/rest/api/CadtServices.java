@@ -36,6 +36,7 @@ public class CadtServices {
     public void createCadtForms(@Parameter(description = "Number of CADT forms to be generated.")
                                 @PathVariable("number") int number,
                                 Authentication authentication, HttpServletResponse response) {
+        DataTideLogger.info(this.getClass(), "Requesting '{}' random data.", number);
         cadtController.sendFormsEvents(number, authentication.getName());
     }
 
