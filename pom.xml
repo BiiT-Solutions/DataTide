@@ -4,7 +4,7 @@
     <artifactId>data-tide</artifactId>
     <name>BiiT Data Tide Server</name>
     <groupId>com.biit</groupId>
-    <version>1.7.18-SNAPSHOT</version>
+    <version>1.7.19-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <parent>
