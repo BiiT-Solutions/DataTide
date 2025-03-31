@@ -12,6 +12,7 @@ import com.biit.server.security.CreateUserRequest;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.usermanager.client.providers.UserManagerClient;
 import com.biit.utils.string.RandomPasswordGenerator;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 
 import java.time.LocalDateTime;
@@ -24,7 +25,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class CadtController {
 
     private static final int PASSWORD_LENGTH = 10;
-    private static final int WAIT_UNTIL_NEXT_FORM = 40;
 
     private final FormEventSender formEventSender;
 
@@ -35,6 +35,9 @@ public class CadtController {
     private StatusReport statusReport;
 
     private final AtomicBoolean running = new AtomicBoolean(false);
+
+    @Value("${cadt.waiting.time:40}")
+    private long waitUntilNextForm;
 
     public CadtController(FormEventSender formEventSender, UserManagerClient userManagerClient, NameProvider nameProvider) {
         this.formEventSender = formEventSender;
@@ -76,7 +79,7 @@ public class CadtController {
 
                     try {
                         DataTideLogger.debug(this.getClass(), "Waiting....");
-                        TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
+                        TimeUnit.SECONDS.sleep(waitUntilNextForm);
                     } catch (InterruptedException e) {
                         statusReport.increaseFailures();
                         running.set(false);
@@ -114,7 +117,7 @@ public class CadtController {
             forms.add(generateForm(user));
 
             try {
-                TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
+                TimeUnit.SECONDS.sleep(waitUntilNextForm);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
@@ -142,7 +145,7 @@ public class CadtController {
                 return user;
             } catch (Exception ex) {
                 try {
-                    TimeUnit.SECONDS.sleep(WAIT_UNTIL_NEXT_FORM);
+                    TimeUnit.SECONDS.sleep(waitUntilNextForm);
                     return createUser(createdBy);
                 } catch (InterruptedException ignored) {
                     return null;
