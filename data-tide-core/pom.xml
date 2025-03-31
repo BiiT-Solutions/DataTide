@@ -8,7 +8,7 @@
     <parent>
         <artifactId>data-tide</artifactId>
         <groupId>com.biit</groupId>
-        <version>1.7.20</version>
+        <version>1.7.21-SNAPSHOT</version>
     </parent>
 
     <properties>
