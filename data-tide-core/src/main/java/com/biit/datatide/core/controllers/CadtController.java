@@ -154,7 +154,7 @@ public class CadtController {
                     if (teamName == null) {
                         //Assign random team
                         final List<TeamDTO> teams = new ArrayList<>(teamManagerClient.findByOrganization(organizationName));
-                        if (teams != null && !teams.isEmpty()) {
+                        if (!teams.isEmpty()) {
                             teamName = teams.get(RANDOM.nextInt(teams.size())).getName();
                         }
                     }
