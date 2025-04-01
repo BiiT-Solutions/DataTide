@@ -151,24 +151,28 @@ public class CadtController {
                 if (user == null || user.getUsername() == null) {
                     throw new InvalidRequestException(this.getClass(), "User generation failed!");
                 }
+                String desiredTeamName = teamName;
                 if (organizationName != null) {
-                    if (teamName == null) {
+                    if (desiredTeamName == null) {
                         //Assign random team
                         final List<TeamDTO> teams = new ArrayList<>(teamManagerClient.findByOrganization(organizationName));
                         if (!teams.isEmpty()) {
-                            teamName = teams.get(RANDOM.nextInt(teams.size())).getName();
+                            desiredTeamName = teams.get(RANDOM.nextInt(teams.size())).getName();
                         }
                     }
-                    if (teamName != null) {
-                        teamManagerClient.assign(teamName, organizationName, user.getUsername());
+                    if (desiredTeamName != null) {
+                        teamManagerClient.assign(desiredTeamName, organizationName, user.getUsername());
                         DataTideLogger.info(this.getClass(), "User '{}' has been assigned to team '{}' from organization '{}'!",
-                                user.getUsername(), teamName, organizationName);
+                                user.getUsername(), desiredTeamName, organizationName);
                     } else {
                         DataTideLogger.warning(this.getClass(), "User '{}' cannot be assigned to a tem from organization '{}'!",
                                 user.getUsername(), organizationName);
                     }
                 }
                 return user;
+            } catch (ElementNotFoundException e) {
+                DataTideLogger.errorMessage(this.getClass(), e);
+                throw e;
             } catch (Exception ex) {
                 try {
                     TimeUnit.SECONDS.sleep(waitUntilNextForm);
