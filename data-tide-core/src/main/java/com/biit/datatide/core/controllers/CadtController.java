@@ -46,7 +46,8 @@ public class CadtController {
     @Value("${cadt.waiting.time:40}")
     private long waitUntilNextForm;
 
-    public CadtController(FormEventSender formEventSender, UserManagerClient userManagerClient, TeamManagerClient teamManagerClient, NameProvider nameProvider) {
+    public CadtController(FormEventSender formEventSender, UserManagerClient userManagerClient, TeamManagerClient teamManagerClient,
+                          NameProvider nameProvider) {
         this.formEventSender = formEventSender;
         this.userManagerClient = userManagerClient;
         this.teamManagerClient = teamManagerClient;
@@ -160,9 +161,11 @@ public class CadtController {
                     }
                     if (teamName != null) {
                         teamManagerClient.assign(teamName, organizationName, user.getUsername());
-                        DataTideLogger.info(this.getClass(), "User '{}' has been assigned to team '{}' from organization '{}'!", user.getUsername(), teamName, organizationName);
+                        DataTideLogger.info(this.getClass(), "User '{}' has been assigned to team '{}' from organization '{}'!",
+                                user.getUsername(), teamName, organizationName);
                     } else {
-                        DataTideLogger.warning(this.getClass(), "User '{}' cannot be assigned to a tem from organization '{}'!", user.getUsername(), organizationName);
+                        DataTideLogger.warning(this.getClass(), "User '{}' cannot be assigned to a tem from organization '{}'!",
+                                user.getUsername(), organizationName);
                     }
                 }
                 return user;
