@@ -10,7 +10,9 @@ import com.biit.form.result.FormResult;
 import com.biit.server.exceptions.InvalidRequestException;
 import com.biit.server.security.CreateUserRequest;
 import com.biit.server.security.IAuthenticatedUser;
+import com.biit.usermanager.client.providers.TeamManagerClient;
 import com.biit.usermanager.client.providers.UserManagerClient;
+import com.biit.usermanager.dto.TeamDTO;
 import com.biit.utils.string.RandomPasswordGenerator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Controller;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -26,9 +29,13 @@ public class CadtController {
 
     private static final int PASSWORD_LENGTH = 10;
 
+    private static final Random RANDOM = new Random();
+
     private final FormEventSender formEventSender;
 
     private final UserManagerClient userManagerClient;
+
+    private final TeamManagerClient teamManagerClient;
 
     private final NameProvider nameProvider;
 
@@ -39,14 +46,15 @@ public class CadtController {
     @Value("${cadt.waiting.time:40}")
     private long waitUntilNextForm;
 
-    public CadtController(FormEventSender formEventSender, UserManagerClient userManagerClient, NameProvider nameProvider) {
+    public CadtController(FormEventSender formEventSender, UserManagerClient userManagerClient, TeamManagerClient teamManagerClient, NameProvider nameProvider) {
         this.formEventSender = formEventSender;
         this.userManagerClient = userManagerClient;
+        this.teamManagerClient = teamManagerClient;
         this.nameProvider = nameProvider;
     }
 
 
-    public void sendFormsEvents(int number, String createdBy) {
+    public void sendFormsEvents(int number, String organization, String team, String createdBy) {
         if (!running.get()) {
             statusReport = new StatusReport();
             statusReport.setTotal(number);
@@ -60,7 +68,7 @@ public class CadtController {
                     DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i + 1, number);
                     statusReport.setCurrentIteration(i + 1);
                     //Create User.
-                    final IAuthenticatedUser user = createUser(createdBy);
+                    final IAuthenticatedUser user = createUser(createdBy, organization, team);
 
                     if (user == null) {
                         DataTideLogger.warning(this.getClass(), "User creation failed.");
@@ -106,7 +114,7 @@ public class CadtController {
         final List<FormResult> forms = new ArrayList<>();
         for (int i = 0; i < number; i++) {
             //Create User.
-            final IAuthenticatedUser user = createUser(createdBy);
+            final IAuthenticatedUser user = createUser(createdBy, null, null);
 
             if (user == null) {
                 DataTideLogger.warning(this.getClass(), "User creation failed.");
@@ -126,27 +134,42 @@ public class CadtController {
     }
 
 
-    private IAuthenticatedUser createUser(String createdBy) {
+    private IAuthenticatedUser createUser(String createdBy, String organizationName, String teamName) {
         final String name = nameProvider.getName();
         final String lastname = nameProvider.getLastname();
         final String username = nameProvider.getUsername(name, lastname);
         final String email = nameProvider.getEmail(name, lastname);
         if (userManagerClient.usernameExists(username)) {
             DataTideLogger.warning(this.getClass(), "User '{}' already exists!", username);
-            return createUser(createdBy);
+            return createUser(createdBy, organizationName, teamName);
         } else {
             try {
                 final IAuthenticatedUser user = userManagerClient.create(new CreateUserRequest(username, email, name, lastname,
                         RandomPasswordGenerator.generateRandomPassword(PASSWORD_LENGTH), null), createdBy);
                 DataTideLogger.info(this.getClass(), "User '{}' has been created!", user);
-                if (user.getUsername() == null) {
+                if (user == null || user.getUsername() == null) {
                     throw new InvalidRequestException(this.getClass(), "User generation failed!");
+                }
+                if (organizationName != null) {
+                    if (teamName == null) {
+                        //Assign random team
+                        final List<TeamDTO> teams = new ArrayList<>(teamManagerClient.findByOrganization(organizationName));
+                        if (teams != null && !teams.isEmpty()) {
+                            teamName = teams.get(RANDOM.nextInt(teams.size())).getName();
+                        }
+                    }
+                    if (teamName != null) {
+                        teamManagerClient.assign(teamName, organizationName, user.getUsername());
+                        DataTideLogger.info(this.getClass(), "User '{}' has been assigned to team '{}' from organization '{}'!", user.getUsername(), teamName, organizationName);
+                    } else {
+                        DataTideLogger.warning(this.getClass(), "User '{}' cannot be assigned to a tem from organization '{}'!", user.getUsername(), organizationName);
+                    }
                 }
                 return user;
             } catch (Exception ex) {
                 try {
                     TimeUnit.SECONDS.sleep(waitUntilNextForm);
-                    return createUser(createdBy);
+                    return createUser(createdBy, organizationName, teamName);
                 } catch (InterruptedException ignored) {
                     return null;
                 }
