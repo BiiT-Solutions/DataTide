@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,15 +30,21 @@ public class CadtServices {
     }
 
 
-    @Operation(summary = "Generates a number of cadt forms and send them to kafka.", security = @SecurityRequirement(name = "bearerAuth"))
+    @Operation(summary = "Generates a number of cadt forms and send them to kafka. "
+            + "If organization and team are set, random users will be assigned to an organization's team.",
+            security = @SecurityRequirement(name = "bearerAuth"))
     @PreAuthorize("hasAnyAuthority(@securityService.adminPrivilege)")
     @PutMapping(value = "/generate/{number}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void createCadtForms(@Parameter(description = "Number of CADT forms to be generated.")
                                 @PathVariable("number") int number,
+                                @Parameter(name = "organization")
+                                @RequestParam(value = "organization", required = false) String organization,
+                                @Parameter(name = "team")
+                                @RequestParam(value = "team", required = false) String team,
                                 Authentication authentication, HttpServletResponse response) {
         DataTideLogger.info(this.getClass(), "Requesting '{}' random data.", number);
-        cadtController.sendFormsEvents(number, authentication.getName());
+        cadtController.sendFormsEvents(number, organization, team, authentication.getName());
     }
 
     @Operation(summary = "Returns the status of the latest process.", security = @SecurityRequirement(name = "bearerAuth"))
