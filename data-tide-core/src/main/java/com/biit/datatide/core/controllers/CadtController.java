@@ -10,6 +10,7 @@ import com.biit.form.result.FormResult;
 import com.biit.server.exceptions.InvalidRequestException;
 import com.biit.server.security.CreateUserRequest;
 import com.biit.server.security.IAuthenticatedUser;
+import com.biit.usermanager.client.exceptions.ElementNotFoundException;
 import com.biit.usermanager.client.providers.TeamManagerClient;
 import com.biit.usermanager.client.providers.UserManagerClient;
 import com.biit.usermanager.dto.TeamDTO;
