@@ -91,13 +91,16 @@ public class CadtController {
                         DataTideLogger.debug(this.getClass(), "Waiting '{}' seconds....", waitUntilNextForm);
                         TimeUnit.SECONDS.sleep(waitUntilNextForm);
                     } catch (InterruptedException e) {
-                        DataTideLogger.errorMessage(this.getClass(), e);
-                        statusReport.increaseFailures();
-                        running.set(false);
-                        statusReport.setStatus(Status.FAILED);
-                        //Delete user that cannot send the CADT.
-                        userManagerClient.delete(user);
-                        Thread.currentThread().interrupt();
+                        try {
+                            DataTideLogger.errorMessage(this.getClass(), e);
+                            statusReport.increaseFailures();
+                            running.set(false);
+                            statusReport.setStatus(Status.FAILED);
+                            //Delete user that cannot send the CADT.
+                            userManagerClient.delete(user);
+                        } finally {
+                            Thread.currentThread().interrupt();
+                        }
                     }
                 }
                 if (!running.get()) {
@@ -132,8 +135,12 @@ public class CadtController {
             try {
                 TimeUnit.SECONDS.sleep(waitUntilNextForm);
             } catch (InterruptedException e) {
-                DataTideLogger.errorMessage(this.getClass(), e);
-                Thread.currentThread().interrupt();
+                try {
+                    DataTideLogger.errorMessage(this.getClass(), e);
+                    Thread.currentThread().interrupt();
+                } finally {
+                    Thread.currentThread().interrupt();
+                }
             }
         }
         return forms;
@@ -183,9 +190,12 @@ public class CadtController {
                     TimeUnit.SECONDS.sleep(waitUntilNextForm);
                     return createUser(createdBy, organizationName, teamName);
                 } catch (InterruptedException e) {
-                    DataTideLogger.errorMessage(this.getClass(), e);
-                    Thread.currentThread().interrupt();
-                    return null;
+                    try {
+                        DataTideLogger.errorMessage(this.getClass(), e);
+                        return null;
+                    } finally {
+                        Thread.currentThread().interrupt();
+                    }
                 }
             }
         }
