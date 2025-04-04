@@ -1,10 +1,10 @@
 package com.biit.datatide.core.cadt;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Random;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -19,7 +19,7 @@ public final class CadtValues {
     private static final List<Competence> INSPIRATION_COMPETENCES = INSPIRATION_CARDS.stream().map(Archetype::getCompetences).flatMap(List::stream).toList();
     private static final List<Competence> STRUCTURE_COMPETENCES = STRUCTURE_CARDS.stream().map(Archetype::getCompetences).flatMap(List::stream).toList();
 
-    public static final Random RANDOM = new Random();
+    public static final SecureRandom RANDOM = new SecureRandom();
 
     private final List<Archetype> inspirationArchetypes;
     private final List<Archetype> structureArchetypes;

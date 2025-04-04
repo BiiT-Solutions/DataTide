@@ -69,7 +69,6 @@ public class CadtGenerator {
 
     private void initForm(LocalDateTime creationTime) {
         try {
-            //form.setOrganization();
             form.setUpdateTime();
             form.setLabel(FORM_LABEL);
             form.setVersion(FORM_VERSION);
