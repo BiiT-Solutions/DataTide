@@ -18,10 +18,10 @@ import com.biit.utils.string.RandomPasswordGenerator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -30,7 +30,7 @@ public class CadtController {
 
     private static final int PASSWORD_LENGTH = 10;
 
-    private static final Random RANDOM = new Random();
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final FormEventSender formEventSender;
 
@@ -94,7 +94,8 @@ public class CadtController {
                         statusReport.increaseFailures();
                         running.set(false);
                         statusReport.setStatus(Status.FAILED);
-                        throw new RuntimeException(e);
+                    } finally {
+                        Thread.currentThread().interrupt();
                     }
                 }
                 if (!running.get()) {
@@ -129,7 +130,9 @@ public class CadtController {
             try {
                 TimeUnit.SECONDS.sleep(waitUntilNextForm);
             } catch (InterruptedException e) {
-                throw new RuntimeException(e);
+                DataTideLogger.errorMessage(this.getClass(), e);
+            } finally {
+                Thread.currentThread().interrupt();
             }
         }
         return forms;
@@ -178,8 +181,11 @@ public class CadtController {
                 try {
                     TimeUnit.SECONDS.sleep(waitUntilNextForm);
                     return createUser(createdBy, organizationName, teamName);
-                } catch (InterruptedException ignored) {
+                } catch (InterruptedException e) {
+                    DataTideLogger.errorMessage(this.getClass(), e);
                     return null;
+                } finally {
+                    Thread.currentThread().interrupt();
                 }
             }
         }

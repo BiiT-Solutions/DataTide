@@ -11,8 +11,8 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Paths;
+import java.security.SecureRandom;
 import java.util.List;
-import java.util.Random;
 import java.util.stream.Stream;
 
 @Service
@@ -27,7 +27,7 @@ public class NameProvider {
 
     private static final String EMAIL_DOMAIN = "@test.com";
 
-    public static final Random RANDOM = new Random();
+    public static final SecureRandom RANDOM = new SecureRandom();
 
     private List<String> maleNames;
     private List<String> femaleNames;
@@ -35,9 +35,6 @@ public class NameProvider {
 
     @Value("${name.samples}")
     private String outputFolder;
-
-    public NameProvider() {
-    }
 
     @PostConstruct
     public void init() throws URISyntaxException, IOException {
