@@ -91,6 +91,7 @@ public class CadtController {
                         DataTideLogger.debug(this.getClass(), "Waiting '{}' seconds....", waitUntilNextForm);
                         TimeUnit.SECONDS.sleep(waitUntilNextForm);
                     } catch (InterruptedException e) {
+                        DataTideLogger.errorMessage(this.getClass(), e);
                         statusReport.increaseFailures();
                         running.set(false);
                         statusReport.setStatus(Status.FAILED);
