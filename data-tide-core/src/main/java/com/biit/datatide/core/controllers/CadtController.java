@@ -95,7 +95,8 @@ public class CadtController {
                         statusReport.increaseFailures();
                         running.set(false);
                         statusReport.setStatus(Status.FAILED);
-                    } finally {
+                        //Delete user that cannot send the CADT.
+                        userManagerClient.delete(user);
                         Thread.currentThread().interrupt();
                     }
                 }
@@ -132,7 +133,6 @@ public class CadtController {
                 TimeUnit.SECONDS.sleep(waitUntilNextForm);
             } catch (InterruptedException e) {
                 DataTideLogger.errorMessage(this.getClass(), e);
-            } finally {
                 Thread.currentThread().interrupt();
             }
         }
@@ -184,9 +184,8 @@ public class CadtController {
                     return createUser(createdBy, organizationName, teamName);
                 } catch (InterruptedException e) {
                     DataTideLogger.errorMessage(this.getClass(), e);
-                    return null;
-                } finally {
                     Thread.currentThread().interrupt();
+                    return null;
                 }
             }
         }
