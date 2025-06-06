@@ -7,6 +7,7 @@ import com.biit.datatide.logger.DataTideLogger;
 import com.biit.form.entity.BaseForm;
 import com.biit.form.result.random.RandomFormGenerator;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
@@ -37,7 +38,7 @@ public class NcaGenerator extends FormGenerator {
     protected void populateForm() {
         try {
             final BaseForm formTemplate = BaseForm.getFromJson(WebformToBaseForm.convert(new String(Files
-                    .readAllBytes(Paths.get(getClass().getClassLoader().getResource("forms/NCA_v2.json").toURI())))));
+                    .readAllBytes(Paths.get(getClass().getClassLoader().getResource("forms/NCA_v2.json").toURI())), StandardCharsets.UTF_8)));
 
             final RandomFormGenerator randomFormGenerator = new RandomFormGenerator(formTemplate);
             randomFormGenerator.addChildren(getForm(), formTemplate);
