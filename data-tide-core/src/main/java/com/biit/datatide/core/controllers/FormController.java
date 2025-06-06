@@ -38,7 +38,7 @@ public abstract class FormController {
 
     private final NameProvider nameProvider;
 
-    private static final  AtomicBoolean RUNNING = new AtomicBoolean(false);
+    private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
 
     private StatusReport statusReport;
 
@@ -118,7 +118,7 @@ public abstract class FormController {
                     //Send form
                     formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
 
-                    DataTideLogger.debug(this.getClass(), "CADT form from '{}' has been sent.", user.getUsername());
+                    DataTideLogger.debug(this.getClass(), "Form '{}' from '{}' has been sent.", formResult.getLabel(), user.getUsername());
                     statusReport.increaseSuccess();
 
                     try {
