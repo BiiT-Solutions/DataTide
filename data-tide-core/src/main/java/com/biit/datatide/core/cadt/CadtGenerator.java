@@ -1,17 +1,13 @@
 package com.biit.datatide.core.cadt;
 
 
+import com.biit.datatide.core.models.FormGenerator;
 import com.biit.datatide.logger.DataTideLogger;
 import com.biit.form.result.CategoryResult;
-import com.biit.form.result.FormResult;
 import com.biit.form.result.QuestionWithValueResult;
 import com.biit.form.result.RepeatableGroupResult;
-import com.biit.persistence.entity.exceptions.FieldTooLongException;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
-
-public class CadtGenerator {
+public class CadtGenerator extends FormGenerator {
 
     private static final String FORM_LABEL = "CADT";
     private static final Integer FORM_VERSION = 1;
@@ -52,33 +48,19 @@ public class CadtGenerator {
 
     private static final int COMPETENCES_TO_SELECT = 10;
 
-    private final FormResult form;
 
-    public CadtGenerator() {
-        this.form = new FormResult();
+    @Override
+    public String getFormLabel() {
+        return FORM_LABEL;
     }
 
-    public FormResult getForm() {
-        return form;
+    @Override
+    public int getFormVersion() {
+        return FORM_VERSION;
     }
 
-    public void generateForm(LocalDateTime creationTime) {
-        initForm(creationTime);
-        populateForm();
-    }
-
-    private void initForm(LocalDateTime creationTime) {
-        try {
-            form.setUpdateTime();
-            form.setLabel(FORM_LABEL);
-            form.setVersion(FORM_VERSION);
-            form.setCreationTime(Timestamp.valueOf(creationTime));
-        } catch (FieldTooLongException e) {
-            DataTideLogger.errorMessage(this.getClass(), e);
-        }
-    }
-
-    private void populateForm() {
+    @Override
+    protected void populateForm() {
         try {
             final CadtValues cadtValues = new CadtValues();
 
@@ -138,7 +120,7 @@ public class CadtGenerator {
             archetypesCategory.addChild(archetypesGroup1);
             archetypesCategory.addChild(archetypesGroup2);
 
-            form.addChild(archetypesCategory);
+            getForm().addChild(archetypesCategory);
 
             // Competences
             final CategoryResult competencesCategory = new CategoryResult();
@@ -153,14 +135,12 @@ public class CadtGenerator {
             }
 
             competencesCategory.addChild(questionCompetences);
-            form.addChild(competencesCategory);
+            getForm().addChild(competencesCategory);
 
         } catch (Exception e) {
             DataTideLogger.errorMessage(this.getClass(), e);
         }
     }
 
-    public String toJson() {
-        return form.toJson();
-    }
+
 }
