@@ -9,11 +9,13 @@
             <run>
                 <include name="nameTests"/>
                 <include name="cadtGeneratorTests"/>
+                <include name="ncaGeneratorTests"/>
             </run>
         </groups>
         <classes>
             <class name="com.biit.datatide.core.tests.NameTests"/>
             <class name="com.biit.datatide.core.tests.CadtGeneratorTests"/>
+            <class name="com.biit.datatide.core.tests.NcaGeneratorTests"/>
         </classes>
     </test>
 </suite>
