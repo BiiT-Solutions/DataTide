@@ -52,7 +52,7 @@ public abstract class FormServices {
     @GetMapping(value = "/stop")
     @ResponseStatus(HttpStatus.OK)
     public void stopProcess(Authentication authentication, HttpServletResponse response) {
-        DataTideLogger.warning(this.getClass(), "User '{}' is stopping the process.", authentication.getName());
+        DataTideLogger.warning(this.getClass(), "User '{}' has stopped the process.", authentication.getName());
         getFormController().stopThread();
     }
 }
