@@ -19,6 +19,7 @@ import com.biit.utils.string.RandomPasswordGenerator;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -90,11 +91,18 @@ public abstract class FormController {
 
     public abstract long getWaitUntilNextForm();
 
-    public void sendFormsEvents(int number, String organization, String team, String createdBy) {
+    public void sendFormsEvents(int number, String organization, String team, boolean reuseUsers, int reuseUsersFrom, String createdBy) {
         if (!RUNNING.get()) {
             statusReport = new StatusReport();
             statusReport.setTotal(number);
             statusReport.setStartedBy(createdBy);
+
+            final long totalUsers;
+            if (reuseUsers) {
+                totalUsers = countUsers(organization, team);
+            } else {
+                totalUsers = 0L;
+            }
 
             new Thread(() -> {
                 RUNNING.set(true);
@@ -103,8 +111,15 @@ public abstract class FormController {
                 for (int i = 0; i < number && RUNNING.get(); i++) {
                     DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i + 1, number);
                     statusReport.setCurrentIteration(i + 1);
-                    //Create User.
-                    final IAuthenticatedUser user = createUser(createdBy, organization, team);
+                    final IAuthenticatedUser user;
+
+                    if (reuseUsers && i < totalUsers) {
+                        //Get existing User.
+                        user = getUser(organization, team, reuseUsersFrom + i);
+                    } else {
+                        //Create User.
+                        user = createUser(createdBy, organization, team);
+                    }
 
                     if (user == null) {
                         DataTideLogger.warning(this.getClass(), "User creation failed.");
@@ -202,6 +217,32 @@ public abstract class FormController {
                     }
                 }
             }
+        }
+    }
+
+
+    private IAuthenticatedUser getUser(String organizationName, String teamName, int index) {
+        final Collection<IAuthenticatedUser> users;
+        if (organizationName == null) {
+            users = userManagerClient.findAll(index, 1);
+        } else if (teamName == null) {
+            users = userManagerClient.findByOrganization(organizationName, index, 1);
+        } else {
+            users = userManagerClient.findByTeam(organizationName, teamName, index, 1);
+        }
+        if (users.isEmpty()) {
+            return null;
+        }
+        return users.iterator().next();
+    }
+
+    private long countUsers(String organizationName, String teamName) {
+        if (organizationName == null) {
+            return userManagerClient.count();
+        } else if (teamName == null) {
+            return userManagerClient.countByOrganization(organizationName);
+        } else {
+            return userManagerClient.countByTeam(organizationName, teamName);
         }
     }
 

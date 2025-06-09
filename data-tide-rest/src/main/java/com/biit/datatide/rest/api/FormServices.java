@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import java.util.Optional;
+
 public abstract class FormServices {
 
     protected abstract FormController getFormController();
@@ -27,15 +29,20 @@ public abstract class FormServices {
     @PreAuthorize("hasAnyAuthority(@securityService.adminPrivilege)")
     @PutMapping(value = "/generate/{number}")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void createCadtForms(@Parameter(description = "Number of CADT forms to be generated.")
+    public void createCadtForms(@Parameter(description = "Number of forms to be generated.")
                                 @PathVariable("number") int number,
-                                @Parameter(name = "organization")
-                                @RequestParam(value = "organization", required = false) String organization,
-                                @Parameter(name = "team")
-                                @RequestParam(value = "team", required = false) String team,
+                                @Parameter(name = "organization", description = "Users must pertain to this organization.")
+                                @RequestParam(value = "organization", required = false) Optional<String> organization,
+                                @Parameter(name = "team", description = "Users must pertain to this group.")
+                                @RequestParam(value = "team", required = false) Optional<String> team,
+                                @Parameter(name = "reuseUsers", description = "Do not create new users if possible.")
+                                @RequestParam(value = "reuseUsers", required = false) Optional<Boolean> reuseUsers,
+                                @Parameter(name = "reuseUsersFrom", description = "Continue reusing users after this index.")
+                                @RequestParam(value = "reuseUsersFrom", required = false) Optional<Integer> reuseUsersFrom,
                                 Authentication authentication, HttpServletResponse response) {
         DataTideLogger.info(this.getClass(), "Requesting '{}' random data.", number);
-        getFormController().sendFormsEvents(number, organization, team, authentication.getName());
+        getFormController().sendFormsEvents(number, organization.orElse(null), team.orElse(null), reuseUsers.orElse(false),
+                reuseUsersFrom.orElse(0), authentication.getName());
     }
 
     @Operation(summary = "Returns the status of the latest process.", security = @SecurityRequirement(name = "bearerAuth"))
