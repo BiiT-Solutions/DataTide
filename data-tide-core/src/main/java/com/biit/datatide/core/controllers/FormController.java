@@ -157,7 +157,9 @@ public abstract class FormController {
                     DataTideLogger.info(this.getClass(), statusReport.toString());
                     statusReport.setStatus(Status.STOPPED);
                 } else {
+                    DataTideLogger.warning(this.getClass(), "Process finished!");
                     statusReport.setStatus(Status.FINISHED);
+                    DataTideLogger.info(this.getClass(), statusReport.toString());
                 }
                 RUNNING.set(false);
             }).start();
