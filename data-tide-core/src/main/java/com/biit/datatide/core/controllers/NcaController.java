@@ -13,7 +13,7 @@ import org.springframework.stereotype.Controller;
 public class NcaController extends FormController {
 
 
-    @Value("${nca.waiting.time:40}")
+    @Value("${nca.waiting.time:10}")
     private long waitUntilNextForm;
 
     public NcaController(UserManagerClient userManagerClient, TeamManagerClient teamManagerClient,
