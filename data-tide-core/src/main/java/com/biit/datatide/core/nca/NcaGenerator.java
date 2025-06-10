@@ -47,7 +47,12 @@ public class NcaGenerator extends FormGenerator {
     @Override
     protected void populateForm() {
         try {
-            final BaseForm formTemplate = BaseForm.getFromJson(WebformToBaseForm.convert(getNcaTemplate()));
+            final String template = getNcaTemplate();
+            if (template == null) {
+                DataTideLogger.severe(this.getClass(), "Cannot find NCA template.");
+                return;
+            }
+            final BaseForm formTemplate = BaseForm.getFromJson(WebformToBaseForm.convert(template));
 
             final RandomSelector randomSelector;
             //Answer with higher indexes, have better values.
