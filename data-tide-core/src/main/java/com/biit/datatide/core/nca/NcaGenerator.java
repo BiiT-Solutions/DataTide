@@ -8,9 +8,11 @@ import com.biit.form.entity.BaseForm;
 import com.biit.form.result.random.RandomFormGenerator;
 import com.biit.form.result.random.RandomSelector;
 
-import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.Scanner;
+import java.util.stream.Collectors;
 
 public class NcaGenerator extends FormGenerator {
 
@@ -45,8 +47,7 @@ public class NcaGenerator extends FormGenerator {
     @Override
     protected void populateForm() {
         try {
-            final BaseForm formTemplate = BaseForm.getFromJson(WebformToBaseForm.convert(Files
-                    .readString(Paths.get(getClass().getClassLoader().getResource("forms/NCA_v2.json").toURI()))));
+            final BaseForm formTemplate = BaseForm.getFromJson(WebformToBaseForm.convert(getNcaTemplate()));
 
             final RandomSelector randomSelector;
             //Answer with higher indexes, have better values.
@@ -64,6 +65,18 @@ public class NcaGenerator extends FormGenerator {
         } catch (Exception e) {
             DataTideLogger.errorMessage(this.getClass(), e);
         }
+    }
+
+    private String getNcaTemplate() {
+        try (InputStream in = getClass().getResourceAsStream("/forms/NCA_v2.json")) {
+            if (in == null) {
+                return null;
+            }
+            return new Scanner(in, StandardCharsets.UTF_8).useDelimiter("\n").tokens().collect(Collectors.joining(" "));
+        } catch (Exception e) {
+            DataTideLogger.errorMessage(this.getClass(), e);
+        }
+        return null;
     }
 
 

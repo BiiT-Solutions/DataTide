@@ -18,6 +18,9 @@ public final class WebformToBaseForm {
     }
 
     public static String convert(String json) {
+        if (json == null || json.isEmpty()) {
+            return null;
+        }
         return json.replace(WEBFORMS_FORM_CLASS, BASE_FORM_CLASS)
                 .replace(WEBFORMS_CATEGORY_CLASS, BASE_CATEGORY_CLASS)
                 .replace(WEBFORMS_GROUP_CLASS, BASE_GROUP_CLASS)
