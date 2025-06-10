@@ -16,8 +16,9 @@ public class NcaGenerator extends FormGenerator {
 
     private static final String FORM_LABEL = "NCA";
     private static final Integer FORM_VERSION = 2;
-    private static final Integer PROBABILITY_BAD_ANSWERS = 20;
+    private static final Integer PROBABILITY_BAD_ANSWERS = 10;
     private static final Integer PROBABILITY_GOOD_ANSWERS = 60;
+    private static final Integer PROBABILITY_NORMAL_ANSWERS = 30;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     //Higher value makes more possible to select extreme answers.
@@ -49,7 +50,7 @@ public class NcaGenerator extends FormGenerator {
 
             final RandomSelector randomSelector;
             //Answer with higher indexes, have better values.
-            final int value = RANDOM.nextInt(100);
+            final int value = RANDOM.nextInt(PROBABILITY_BAD_ANSWERS + PROBABILITY_GOOD_ANSWERS + PROBABILITY_NORMAL_ANSWERS);
             if (value < PROBABILITY_BAD_ANSWERS) {
                 randomSelector = RandomSelector.FIRST;
             } else if (value < PROBABILITY_GOOD_ANSWERS + PROBABILITY_BAD_ANSWERS) {
