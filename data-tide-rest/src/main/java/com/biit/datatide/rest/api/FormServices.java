@@ -36,7 +36,7 @@ public abstract class FormServices {
                                 @Parameter(name = "team", description = "Users must pertain to this group.")
                                 @RequestParam(value = "team", required = false) Optional<String> team,
                                 @Parameter(name = "reuseUsers", description = "Do not create new users if possible.")
-                                @RequestParam(value = "reuseUsers", required = false) Optional<Boolean> reuseUsers,
+                                @RequestParam(value = "reuseUsers", required = false, defaultValue = "false") Optional<Boolean> reuseUsers,
                                 @Parameter(name = "reuseUsersFrom", description = "Continue reusing users after this index.")
                                 @RequestParam(value = "reuseUsersFrom", required = false) Optional<Integer> reuseUsersFrom,
                                 Authentication authentication, HttpServletResponse response) {
