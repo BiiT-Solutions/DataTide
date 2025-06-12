@@ -18,6 +18,6 @@ public class WebformsUrlConstructor {
     }
 
     public String getFormsContent() {
-        return "/forms/json";
+        return "/rest/forms/json";
     }
 }

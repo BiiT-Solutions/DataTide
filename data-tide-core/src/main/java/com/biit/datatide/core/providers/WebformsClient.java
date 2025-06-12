@@ -32,6 +32,7 @@ public class WebformsClient {
     }
 
     public String getFormData(FormRequest formRequest) {
+        DataTideLogger.debug(this.getClass(), "Requesting form from webforms: " + formRequest);
         try (Response response = RestGenericClient.post(webformsUrlConstructor.getWebformsServerUrl(),
                 webformsUrlConstructor.getFormsContent(), ObjectMapperFactory.getObjectMapper().writeValueAsString(formRequest),
                 MediaType.APPLICATION_JSON, MediaType.APPLICATION_JSON, webformsUser, webformsPassword, null, null)) {

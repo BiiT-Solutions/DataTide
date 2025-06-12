@@ -48,7 +48,7 @@ public class FormServices {
                                 @PathVariable("number") int number,
                                 @Parameter(name = "formLabel", description = "Label of the form to create. Must exists on the resources or in Webforms")
                                 @RequestParam(value = "formLabel") String formLabel,
-                                @Parameter(name = "formLabel", description = "Version of the form to create. Must exists on the resources or in Webforms")
+                                @Parameter(name = "formVersion", description = "Version of the form to create. Must exists on the resources or in Webforms")
                                 @RequestParam(value = "formVersion") int formVersion,
                                 @Parameter(name = "organizationId",
                                         description = "Webforms' organization Id. Required only if the template is not on the resources folder.")
