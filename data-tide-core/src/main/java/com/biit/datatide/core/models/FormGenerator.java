@@ -100,6 +100,7 @@ public class FormGenerator {
             if (in == null) {
                 return null;
             }
+            DataTideLogger.info(this.getClass(), "Loading resources from: /forms/" + formLabel + "_v" + formVersion + ".json");
             return new Scanner(in, StandardCharsets.UTF_8).useDelimiter("\n").tokens().collect(Collectors.joining(" "));
         } catch (Exception e) {
             DataTideLogger.severe(this.getClass(), e.getMessage());
