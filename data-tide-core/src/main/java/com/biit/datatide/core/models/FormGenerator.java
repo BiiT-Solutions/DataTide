@@ -1,47 +1,115 @@
 package com.biit.datatide.core.models;
 
-import com.biit.datatide.logger.DataTideLogger;
-import com.biit.form.result.FormResult;
-import com.biit.persistence.entity.exceptions.FieldTooLongException;
 
+import com.biit.datatide.core.providers.WebformToBaseForm;
+import com.biit.datatide.core.providers.WebformsClient;
+import com.biit.datatide.logger.DataTideLogger;
+import com.biit.form.entity.BaseForm;
+import com.biit.form.result.FormResult;
+import com.biit.form.result.random.RandomFormGenerator;
+import com.biit.form.result.random.RandomSelector;
+import com.biit.persistence.entity.exceptions.FieldTooLongException;
+import org.springframework.stereotype.Component;
+
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.Scanner;
+import java.util.stream.Collectors;
 
-public abstract class FormGenerator {
+@Component
+public class FormGenerator {
 
-    private final FormResult form;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
-    protected FormGenerator() {
-        this.form = new FormResult();
+    //Higher value makes more possible to select extreme answers.
+    private static final int RANDOM_ANSWERS_RATIO = 10;
+
+    private final WebformsClient webformsClient;
+
+    public FormGenerator(WebformsClient webformsClient) {
+        super();
+        this.webformsClient = webformsClient;
     }
 
-    public void generateForm(LocalDateTime creationTime) {
-        initForm(creationTime);
-        populateForm();
-    }
 
-    public FormResult getForm() {
+    public FormResult generateForm(String formLabel, int formVersion, Long organizationId, int probabilityBadAnswers, int probabilityGoodAnswers,
+                                   int probabilityNormalAnswers, LocalDateTime creationTime) {
+
+        final FormResult form = initForm(formLabel, formVersion, creationTime);
+        populateForm(form, formLabel, formVersion, organizationId, probabilityBadAnswers, probabilityGoodAnswers, probabilityNormalAnswers);
         return form;
     }
 
-    public String toJson() {
-        return form.toJson();
-    }
 
-    public abstract String getFormLabel();
-
-    public abstract int getFormVersion();
-
-    private void initForm(LocalDateTime creationTime) {
+    private FormResult initForm(String formLabel, int formVersion, LocalDateTime creationTime) {
+        final FormResult form = new FormResult();
         try {
             form.setUpdateTime();
-            form.setLabel(getFormLabel());
-            form.setVersion(getFormVersion());
+            form.setLabel(formLabel);
+            form.setVersion(formVersion);
             form.setCreationTime(Timestamp.valueOf(creationTime));
         } catch (FieldTooLongException e) {
             DataTideLogger.errorMessage(this.getClass(), e);
         }
+        return form;
     }
 
-    protected abstract void populateForm();
+
+    protected void populateForm(FormResult form, String formLabel, int formVersion, Long organizationId,
+                                int probabilityBadAnswers, int probabilityGoodAnswers, int probabilityNormalAnswers) {
+        try {
+            final String template = getTemplate(formLabel, formVersion, organizationId);
+            if (template == null) {
+                DataTideLogger.severe(this.getClass(), "Cannot find NCA template.");
+                return;
+            }
+            final BaseForm formTemplate = BaseForm.getFromJson(WebformToBaseForm.convert(template));
+
+            final RandomSelector randomSelector;
+            //Answer with higher indexes, have better values.
+            final int value = RANDOM.nextInt(probabilityBadAnswers + probabilityGoodAnswers + probabilityNormalAnswers);
+            if (value < probabilityBadAnswers) {
+                randomSelector = RandomSelector.FIRST;
+            } else if (value < probabilityGoodAnswers + probabilityBadAnswers) {
+                randomSelector = RandomSelector.LATEST;
+            } else {
+                randomSelector = RandomSelector.NORMAL_DISTRIBUTION;
+            }
+            DataTideLogger.debug(this.getClass().getSimpleName(), "Random selector: " + randomSelector);
+            final RandomFormGenerator randomFormGenerator = new RandomFormGenerator(formTemplate, randomSelector, RANDOM_ANSWERS_RATIO);
+            randomFormGenerator.addChildren(form, formTemplate);
+        } catch (Exception e) {
+            DataTideLogger.errorMessage(this.getClass(), e);
+        }
+    }
+
+    protected String getTemplate(String formLabel, int formVersion, Long organizationId) {
+        String template = getResourcesTemplate(formLabel, formVersion);
+        if (template == null) {
+            template = getWebformsTemplate(formLabel, formVersion, organizationId);
+        }
+        return template;
+    }
+
+
+    private String getResourcesTemplate(String formLabel, int formVersion) {
+        try (InputStream in = FormGenerator.class.getResourceAsStream("/forms/" + formLabel + "_v" + formVersion + ".json")) {
+            if (in == null) {
+                return null;
+            }
+            return new Scanner(in, StandardCharsets.UTF_8).useDelimiter("\n").tokens().collect(Collectors.joining(" "));
+        } catch (Exception e) {
+            DataTideLogger.severe(this.getClass(), e.getMessage());
+        }
+        return null;
+    }
+
+    private String getWebformsTemplate(String formLabel, int formVersion, Long organizationId) {
+        return webformsClient.getFormData(new WebformsClient.FormRequest(formLabel, formVersion, organizationId));
+    }
+
+
 }

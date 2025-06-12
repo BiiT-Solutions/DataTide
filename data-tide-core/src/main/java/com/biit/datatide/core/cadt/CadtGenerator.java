@@ -2,11 +2,17 @@ package com.biit.datatide.core.cadt;
 
 
 import com.biit.datatide.core.models.FormGenerator;
+import com.biit.datatide.core.providers.WebformsClient;
 import com.biit.datatide.logger.DataTideLogger;
 import com.biit.form.result.CategoryResult;
+import com.biit.form.result.FormResult;
 import com.biit.form.result.QuestionWithValueResult;
 import com.biit.form.result.RepeatableGroupResult;
+import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
+@Component
 public class CadtGenerator extends FormGenerator {
 
     private static final String FORM_LABEL = "CADT";
@@ -48,24 +54,31 @@ public class CadtGenerator extends FormGenerator {
 
     private static final int COMPETENCES_TO_SELECT = 10;
 
+    public CadtGenerator(WebformsClient webformsClient) {
+        super(webformsClient);
+    }
 
-    @Override
+
+    public FormResult generateForm(LocalDateTime creationDate) {
+        return generateForm(getFormLabel(), getFormVersion(), null, 0, 0, 0, creationDate);
+    }
+
+
     public String getFormLabel() {
         return FORM_LABEL;
     }
 
-    @Override
     public int getFormVersion() {
         return FORM_VERSION;
     }
 
     @Override
-    protected void populateForm() {
+    protected void populateForm(FormResult form, String formLabel, int formVersion, Long organizationId,
+                                int probabilityBadAnswers, int probabilityGoodAnswers, int probabilityNormalAnswers) {
         try {
             final CadtValues cadtValues = new CadtValues();
 
             //Archetypes
-
             final CategoryResult archetypesCategory = new CategoryResult();
             archetypesCategory.setName(ARCHETYPES_CATEGORY_NAME);
             archetypesCategory.setLabel(ARCHETYPES_CATEGORY_LABEL);
@@ -120,7 +133,7 @@ public class CadtGenerator extends FormGenerator {
             archetypesCategory.addChild(archetypesGroup1);
             archetypesCategory.addChild(archetypesGroup2);
 
-            getForm().addChild(archetypesCategory);
+            form.addChild(archetypesCategory);
 
             // Competences
             final CategoryResult competencesCategory = new CategoryResult();
@@ -135,12 +148,17 @@ public class CadtGenerator extends FormGenerator {
             }
 
             competencesCategory.addChild(questionCompetences);
-            getForm().addChild(competencesCategory);
+            form.addChild(competencesCategory);
 
         } catch (Exception e) {
             DataTideLogger.errorMessage(this.getClass(), e);
         }
     }
 
+    @Override
+    protected String getTemplate(String formLabel, int formVersion, Long organizationId) {
+        //Template is generated on the fly.
+        return null;
+    }
 
 }

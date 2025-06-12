@@ -15,6 +15,7 @@ import com.biit.usermanager.client.providers.TeamManagerClient;
 import com.biit.usermanager.client.providers.UserManagerClient;
 import com.biit.usermanager.dto.TeamDTO;
 import com.biit.utils.string.RandomPasswordGenerator;
+import org.springframework.stereotype.Controller;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -24,7 +25,8 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public abstract class FormController {
+@Controller
+public class FormController {
 
 
     private static final int PASSWORD_LENGTH = 10;
@@ -43,55 +45,31 @@ public abstract class FormController {
 
     private StatusReport statusReport;
 
+    private final FormGenerator formGenerator;
+
     protected FormController(UserManagerClient userManagerClient, TeamManagerClient teamManagerClient, FormEventSender formEventSender,
-                             NameProvider nameProvider) {
+                             NameProvider nameProvider, FormGenerator formGenerator) {
         this.userManagerClient = userManagerClient;
         this.teamManagerClient = teamManagerClient;
         this.formEventSender = formEventSender;
         this.nameProvider = nameProvider;
+        this.formGenerator = formGenerator;
     }
 
-    public List<FormResult> generateForms(int number, String createdBy) {
-        final List<FormResult> forms = new ArrayList<>();
-        for (int i = 0; i < number; i++) {
-            //Create User.
-            final IAuthenticatedUser user = createUser(createdBy, null, null);
-
-            if (user == null) {
-                DataTideLogger.warning(this.getClass(), "User creation failed.");
-                continue;
-            }
-
-            //Create Form
-            forms.add(generateForm(user));
-
-            try {
-                TimeUnit.SECONDS.sleep(getWaitUntilNextForm());
-            } catch (InterruptedException e) {
-                try {
-                    DataTideLogger.errorMessage(this.getClass(), e);
-                    Thread.currentThread().interrupt();
-                } finally {
-                    Thread.currentThread().interrupt();
-                }
-            }
-        }
-        return forms;
-    }
-
-    public abstract FormGenerator getGenerator();
-
-    public FormResult generateForm(IAuthenticatedUser submitter) {
-        final FormGenerator formGenerator = getGenerator();
-        formGenerator.generateForm(LocalDateTime.now());
-        final FormResult formResult = formGenerator.getForm();
+    protected FormResult generateForm(String formLabel, int formVersion, Long organizationId, int probabilityFirstAnswers, int probabilityLatestAnswers,
+                                   int probabilityAnyAnswers, LocalDateTime creationTime, IAuthenticatedUser submitter) {
+        final FormResult formResult = formGenerator.generateForm(
+                formLabel, formVersion, organizationId,
+                probabilityFirstAnswers, probabilityLatestAnswers, probabilityAnyAnswers,
+                creationTime);
         formResult.setSubmittedBy(submitter.getUsername());
         return formResult;
     }
 
-    public abstract long getWaitUntilNextForm();
 
-    public void sendFormsEvents(int number, String organization, String team, boolean reuseUsers, int reuseUsersFrom, String createdBy) {
+    public void sendFormsEvents(String formLabel, Integer formVersion, Long organizationId, Integer probabilityFirstAnswers, Integer probabilityLatestAnswers,
+                                Integer probabilityAnyAnswers, Integer number, String organization, String team, boolean reuseUsers, int reuseUsersFrom,
+                                String createdBy, long waitingTimeBetweenForms) {
         if (!RUNNING.get()) {
             statusReport = new StatusReport();
             statusReport.setTotal(number);
@@ -118,7 +96,7 @@ public abstract class FormController {
                         user = getUser(organization, team, reuseUsersFrom + i);
                     } else {
                         //Create User.
-                        user = createUser(createdBy, organization, team);
+                        user = createUser(createdBy, organization, team, waitingTimeBetweenForms);
                     }
 
                     if (user == null) {
@@ -128,7 +106,9 @@ public abstract class FormController {
                     }
 
                     //Create Form
-                    final FormResult formResult = generateForm(user);
+                    final FormResult formResult = generateForm(formLabel, formVersion, organizationId,
+                            probabilityFirstAnswers, probabilityLatestAnswers, probabilityAnyAnswers,
+                            LocalDateTime.now(), user);
 
                     //Send form
                     formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
@@ -137,8 +117,8 @@ public abstract class FormController {
                     statusReport.increaseSuccess();
 
                     try {
-                        DataTideLogger.debug(this.getClass(), "Waiting '{}' seconds....", getWaitUntilNextForm());
-                        TimeUnit.SECONDS.sleep(getWaitUntilNextForm());
+                        DataTideLogger.debug(this.getClass(), "Waiting '{}' seconds....", waitingTimeBetweenForms);
+                        TimeUnit.SECONDS.sleep(waitingTimeBetweenForms);
                     } catch (InterruptedException e) {
                         try {
                             DataTideLogger.errorMessage(this.getClass(), e);
@@ -168,14 +148,15 @@ public abstract class FormController {
         }
     }
 
-    private IAuthenticatedUser createUser(String createdBy, String organizationName, String teamName) {
+
+    private IAuthenticatedUser createUser(String createdBy, String organizationName, String teamName, long waitingTimeBetweenForms) {
         final String name = nameProvider.getName();
         final String lastname = nameProvider.getLastname();
         final String username = nameProvider.getUsername(name, lastname);
         final String email = nameProvider.getEmail(name, lastname);
         if (userManagerClient.usernameExists(username)) {
             DataTideLogger.warning(this.getClass(), "User '{}' already exists!", username);
-            return createUser(createdBy, organizationName, teamName);
+            return createUser(createdBy, organizationName, teamName, waitingTimeBetweenForms);
         } else {
             try {
                 final IAuthenticatedUser user = userManagerClient.create(new CreateUserRequest(username, email, name, lastname,
@@ -208,8 +189,8 @@ public abstract class FormController {
                 throw e;
             } catch (Exception ex) {
                 try {
-                    TimeUnit.SECONDS.sleep(getWaitUntilNextForm());
-                    return createUser(createdBy, organizationName, teamName);
+                    TimeUnit.SECONDS.sleep(waitingTimeBetweenForms);
+                    return createUser(createdBy, organizationName, teamName, waitingTimeBetweenForms);
                 } catch (InterruptedException e) {
                     try {
                         DataTideLogger.errorMessage(this.getClass(), e);
