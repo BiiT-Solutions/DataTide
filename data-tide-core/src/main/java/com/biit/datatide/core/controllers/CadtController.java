@@ -2,13 +2,11 @@ package com.biit.datatide.core.controllers;
 
 import com.biit.datatide.core.cadt.CadtGenerator;
 import com.biit.datatide.core.kafka.FormEventSender;
-import com.biit.datatide.core.models.FormGenerator;
 import com.biit.datatide.core.providers.NameProvider;
 import com.biit.form.result.FormResult;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.usermanager.client.providers.TeamManagerClient;
 import com.biit.usermanager.client.providers.UserManagerClient;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 
 import java.time.LocalDateTime;
@@ -16,30 +14,20 @@ import java.time.LocalDateTime;
 @Controller
 public class CadtController extends FormController {
 
-    @Value("${cadt.waiting.time:40}")
-    private long waitUntilNextForm;
+    private final CadtGenerator cadtGenerator;
 
     public CadtController(UserManagerClient userManagerClient, TeamManagerClient teamManagerClient,
-                          FormEventSender formEventSender, NameProvider nameProvider) {
-        super(userManagerClient, teamManagerClient, formEventSender, nameProvider);
+                          FormEventSender formEventSender, NameProvider nameProvider, CadtGenerator cadtGenerator) {
+        super(userManagerClient, teamManagerClient, formEventSender, nameProvider, cadtGenerator);
+        this.cadtGenerator = cadtGenerator;
     }
 
 
     @Override
-    public FormResult generateForm(IAuthenticatedUser submitter) {
-        final CadtGenerator cadtGenerator = new CadtGenerator();
-        cadtGenerator.generateForm(LocalDateTime.now());
-        final FormResult formResult = cadtGenerator.getForm();
+    public FormResult generateForm(String formLabel, int formVersion, Long organizationId, int probabilityBadAnswers, int probabilityGoodAnswers,
+                                   int probabilityNormalAnswers, LocalDateTime creationTime, IAuthenticatedUser submitter) {
+        final FormResult formResult = cadtGenerator.generateForm(LocalDateTime.now());
         formResult.setSubmittedBy(submitter.getUsername());
         return formResult;
-    }
-
-    public FormGenerator getGenerator() {
-        return new CadtGenerator();
-    }
-
-    @Override
-    public long getWaitUntilNextForm() {
-        return waitUntilNextForm;
     }
 }
