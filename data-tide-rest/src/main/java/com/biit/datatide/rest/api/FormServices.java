@@ -51,7 +51,8 @@ public class FormServices {
                                 @Parameter(name = "formVersion", description = "Version of the form to create. Must exists on the resources or in Webforms")
                                 @RequestParam(value = "formVersion") int formVersion,
                                 @Parameter(name = "organizationId",
-                                        description = "Webforms' organization Id. Required only if the template is not on the resources folder.")
+                                        description = "Webforms' organization Id. Required only if the template is not on the resources folder and multiples "
+                                                + "forms with the same name exists across multiples organizations.")
                                 @RequestParam(value = "organizationId", required = false) Optional<Long> organizationId,
                                 @Parameter(name = "probabilityFirstAnswers", description = "Probability that first answers have priority.")
                                 @RequestParam(value = "probabilityFirstAnswers", required = false) Optional<Integer> probabilityFirstAnswers,
