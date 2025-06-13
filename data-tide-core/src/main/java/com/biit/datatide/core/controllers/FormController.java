@@ -83,65 +83,72 @@ public class FormController {
             }
 
             new Thread(() -> {
-                RUNNING.set(true);
-                statusReport.setStatus(Status.RUNNING);
-                DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
-                for (int i = 0; i < number && RUNNING.get(); i++) {
-                    DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i + 1, number);
-                    statusReport.setCurrentIteration(i + 1);
-                    final IAuthenticatedUser user;
+                try {
+                    RUNNING.set(true);
+                    statusReport.setStatus(Status.RUNNING);
+                    DataTideLogger.info(this.getClass(), "Creating '{}' events by '{}'.", number, createdBy);
+                    for (int i = 0; i < number && RUNNING.get(); i++) {
+                        DataTideLogger.info(this.getClass(), "Creating data '{}' of '{}'.", i + 1, number);
+                        statusReport.setCurrentIteration(i + 1);
+                        final IAuthenticatedUser user;
 
-                    if (reuseUsers && i < totalUsers) {
-                        //Get existing User.
-                        user = getUser(organization, team, reuseUsersFrom + i);
-                    } else {
-                        //Create User.
-                        user = createUser(createdBy, organization, team, waitingTimeBetweenForms);
-                    }
+                        if (reuseUsers && i < totalUsers) {
+                            //Get existing User.
+                            user = getUser(organization, team, reuseUsersFrom + i);
+                        } else {
+                            //Create User.
+                            user = createUser(createdBy, organization, team, waitingTimeBetweenForms);
+                        }
 
-                    if (user == null) {
-                        DataTideLogger.warning(this.getClass(), "User creation failed.");
-                        statusReport.increaseFailures();
-                        continue;
-                    }
-
-                    //Create Form
-                    final FormResult formResult = generateForm(formLabel, formVersion != null ? formVersion : 1, organizationId,
-                            probabilityFirstAnswers, probabilityLatestAnswers, probabilityAnyAnswers,
-                            LocalDateTime.now(), user);
-
-                    //Send form
-                    formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
-
-                    DataTideLogger.debug(this.getClass(), "Form '{}' from '{}' has been sent.", formResult.getLabel(), user.getUsername());
-                    statusReport.increaseSuccess();
-
-                    try {
-                        DataTideLogger.debug(this.getClass(), "Waiting '{}' seconds....", waitingTimeBetweenForms);
-                        TimeUnit.SECONDS.sleep(waitingTimeBetweenForms);
-                    } catch (InterruptedException e) {
-                        try {
-                            DataTideLogger.errorMessage(this.getClass(), e);
+                        if (user == null) {
+                            DataTideLogger.warning(this.getClass(), "User creation failed.");
                             statusReport.increaseFailures();
-                            RUNNING.set(false);
-                            statusReport.setStatus(Status.FAILED);
-                            //Delete user that cannot send the CADT.
-                            userManagerClient.delete(user);
-                        } finally {
-                            Thread.currentThread().interrupt();
+                            continue;
+                        }
+
+                        //Create Form
+                        final FormResult formResult = generateForm(formLabel, formVersion != null ? formVersion : 1, organizationId,
+                                probabilityFirstAnswers, probabilityLatestAnswers, probabilityAnyAnswers,
+                                LocalDateTime.now(), user);
+
+                        //Send form
+                        formEventSender.sendFormResultEvents(formResult, formResult.getSubmittedBy(), null, null);
+
+                        DataTideLogger.debug(this.getClass(), "Form '{}' from '{}' has been sent.", formResult.getLabel(), user.getUsername());
+                        statusReport.increaseSuccess();
+
+                        try {
+                            DataTideLogger.debug(this.getClass(), "Waiting '{}' seconds....", waitingTimeBetweenForms);
+                            TimeUnit.SECONDS.sleep(waitingTimeBetweenForms);
+                        } catch (InterruptedException e) {
+                            try {
+                                DataTideLogger.errorMessage(this.getClass(), e);
+                                statusReport.increaseFailures();
+                                RUNNING.set(false);
+                                statusReport.setStatus(Status.FAILED);
+                                //Delete user that cannot send the CADT.
+                                userManagerClient.delete(user);
+                            } finally {
+                                Thread.currentThread().interrupt();
+                            }
                         }
                     }
+                    if (!RUNNING.get()) {
+                        DataTideLogger.warning(this.getClass(), "Process stopped...");
+                        DataTideLogger.info(this.getClass(), statusReport.toString());
+                        statusReport.setStatus(Status.STOPPED);
+                    } else {
+                        DataTideLogger.warning(this.getClass(), "Process finished!");
+                        statusReport.setStatus(Status.FINISHED);
+                        DataTideLogger.info(this.getClass(), statusReport.toString());
+                    }
+                    RUNNING.set(false);
+                } catch (Exception e) {
+                    //Something is wrong.
+                    DataTideLogger.errorMessage(this.getClass(), e);
+                    RUNNING.set(false);
+                    Thread.currentThread().interrupt();
                 }
-                if (!RUNNING.get()) {
-                    DataTideLogger.warning(this.getClass(), "Process stopped...");
-                    DataTideLogger.info(this.getClass(), statusReport.toString());
-                    statusReport.setStatus(Status.STOPPED);
-                } else {
-                    DataTideLogger.warning(this.getClass(), "Process finished!");
-                    statusReport.setStatus(Status.FINISHED);
-                    DataTideLogger.info(this.getClass(), statusReport.toString());
-                }
-                RUNNING.set(false);
             }).start();
         } else {
             DataTideLogger.info(this.getClass(), "Process already running. Stop it first!");
