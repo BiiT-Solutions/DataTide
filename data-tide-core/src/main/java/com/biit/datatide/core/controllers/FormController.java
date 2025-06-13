@@ -57,7 +57,7 @@ public class FormController {
     }
 
     protected FormResult generateForm(String formLabel, int formVersion, Long organizationId, int probabilityFirstAnswers, int probabilityLatestAnswers,
-                                   int probabilityAnyAnswers, LocalDateTime creationTime, IAuthenticatedUser submitter) {
+                                      int probabilityAnyAnswers, LocalDateTime creationTime, IAuthenticatedUser submitter) {
         final FormResult formResult = formGenerator.generateForm(
                 formLabel, formVersion, organizationId,
                 probabilityFirstAnswers, probabilityLatestAnswers, probabilityAnyAnswers,
@@ -106,7 +106,7 @@ public class FormController {
                     }
 
                     //Create Form
-                    final FormResult formResult = generateForm(formLabel, formVersion, organizationId,
+                    final FormResult formResult = generateForm(formLabel, formVersion != null ? formVersion : 1, organizationId,
                             probabilityFirstAnswers, probabilityLatestAnswers, probabilityAnyAnswers,
                             LocalDateTime.now(), user);
 
