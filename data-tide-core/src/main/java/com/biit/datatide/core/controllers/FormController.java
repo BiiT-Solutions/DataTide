@@ -30,6 +30,7 @@ public class FormController {
 
 
     private static final int PASSWORD_LENGTH = 10;
+    private static final int DEFAULT_PROBABILITY = 100;
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -110,8 +111,9 @@ public class FormController {
 
                         //Create Form
                         final FormResult formResult = generateForm(formLabel, formVersion != null ? formVersion : 1, organizationId,
-                                probabilityFirstAnswers != null ? probabilityFirstAnswers : 100, probabilityLatestAnswers != null ? probabilityLatestAnswers : 100,
-                                probabilityAnyAnswers != null ? probabilityAnyAnswers : 100,
+                                probabilityFirstAnswers != null ? probabilityFirstAnswers : DEFAULT_PROBABILITY,
+                                probabilityLatestAnswers != null ? probabilityLatestAnswers : DEFAULT_PROBABILITY,
+                                probabilityAnyAnswers != null ? probabilityAnyAnswers : DEFAULT_PROBABILITY,
                                 LocalDateTime.now(), user);
 
                         //Send form
