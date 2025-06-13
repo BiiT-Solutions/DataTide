@@ -62,7 +62,9 @@ public class FormController {
                 formLabel, formVersion, organizationId,
                 probabilityFirstAnswers, probabilityLatestAnswers, probabilityAnyAnswers,
                 creationTime);
-        formResult.setSubmittedBy(submitter.getUsername());
+        if (submitter != null) {
+            formResult.setSubmittedBy(submitter.getUsername());
+        }
         return formResult;
     }
 
@@ -108,7 +110,8 @@ public class FormController {
 
                         //Create Form
                         final FormResult formResult = generateForm(formLabel, formVersion != null ? formVersion : 1, organizationId,
-                                probabilityFirstAnswers, probabilityLatestAnswers, probabilityAnyAnswers,
+                                probabilityFirstAnswers != null ? probabilityFirstAnswers : 100, probabilityLatestAnswers != null ? probabilityLatestAnswers : 100,
+                                probabilityAnyAnswers != null ? probabilityAnyAnswers : 100,
                                 LocalDateTime.now(), user);
 
                         //Send form

@@ -27,7 +27,9 @@ public class CadtController extends FormController {
     public FormResult generateForm(String formLabel, int formVersion, Long organizationId, int probabilityBadAnswers, int probabilityGoodAnswers,
                                    int probabilityNormalAnswers, LocalDateTime creationTime, IAuthenticatedUser submitter) {
         final FormResult formResult = cadtGenerator.generateForm(LocalDateTime.now());
-        formResult.setSubmittedBy(submitter.getUsername());
+        if (submitter != null) {
+            formResult.setSubmittedBy(submitter.getUsername());
+        }
         return formResult;
     }
 }
