@@ -9,11 +9,12 @@ import com.biit.datatide.logger.DataTideLogger;
 import com.biit.form.result.FormResult;
 import com.biit.server.exceptions.InvalidRequestException;
 import com.biit.server.security.CreateUserRequest;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.usermanager.client.exceptions.ElementNotFoundException;
 import com.biit.usermanager.client.providers.TeamManagerClient;
 import com.biit.usermanager.client.providers.UserManagerClient;
 import com.biit.usermanager.dto.TeamDTO;
+import com.biit.usermanager.dto.UserDTO;
 import com.biit.utils.string.RandomPasswordGenerator;
 import org.springframework.stereotype.Controller;
 
@@ -217,7 +218,7 @@ public class FormController {
 
 
     private IAuthenticatedUser getUser(String organizationName, String teamName, int index) {
-        final Collection<IAuthenticatedUser> users;
+        final Collection<UserDTO> users;
         if (organizationName == null) {
             users = userManagerClient.findAll(index, 1);
         } else if (teamName == null) {

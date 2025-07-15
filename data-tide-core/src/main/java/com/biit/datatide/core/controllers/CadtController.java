@@ -4,7 +4,7 @@ import com.biit.datatide.core.cadt.CadtGenerator;
 import com.biit.datatide.core.kafka.FormEventSender;
 import com.biit.datatide.core.providers.NameProvider;
 import com.biit.form.result.FormResult;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.usermanager.client.providers.TeamManagerClient;
 import com.biit.usermanager.client.providers.UserManagerClient;
 import org.springframework.stereotype.Controller;
