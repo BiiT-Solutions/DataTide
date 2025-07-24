@@ -2,8 +2,12 @@ package com.biit.datatide.rest.api;
 
 
 import com.biit.server.rest.SecurityService;
+import com.biit.server.security.IUserOrganizationProvider;
+import com.biit.server.security.model.IUserOrganization;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Primary
 @Service("securityService")
@@ -16,6 +20,10 @@ public class DataTideSecurityService extends SecurityService {
     private String viewerPrivilege = null;
     private String adminPrivilege = null;
     private String editorPrivilege = null;
+
+    public DataTideSecurityService(List<IUserOrganizationProvider<? extends IUserOrganization>> userOrganizationProviders) {
+        super(userOrganizationProviders);
+    }
 
     @Override
     public String getViewerPrivilege() {
