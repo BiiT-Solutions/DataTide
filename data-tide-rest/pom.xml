@@ -7,7 +7,7 @@
 
     <parent>
         <artifactId>data-tide</artifactId>
-        <groupId>com.biit</groupId>
+        <groupId>com.biit-solutions</groupId>
         <version>1.8.86-SNAPSHOT</version>
     </parent>
 
@@ -17,20 +17,20 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.biit</groupId>
+            <groupId>com.biit-solutions</groupId>
             <artifactId>data-tide-core</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.biit</groupId>
+            <groupId>com.biit-solutions</groupId>
             <artifactId>rest-server-defaults</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.biit</groupId>
+            <groupId>com.biit-solutions</groupId>
             <artifactId>rest-server-rest</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.biit</groupId>
+            <groupId>com.biit-solutions</groupId>
             <artifactId>user-manager-system-security</artifactId>
         </dependency>
         <dependency>
