@@ -40,8 +40,8 @@ jobs:
         with:
           args: >
             -Dsonar.organization=biit-solutions
-            "-Dsonar.projectName=Appointment Center"
-            -Dsonar.projectKey=BiiT-Solutions_AppointmentCenter
+            "-Dsonar.projectName=Data Tide"
+            -Dsonar.projectKey=BiiT-Solutions_DataTide
             -Dsonar.java.binaries=.
             -Dsonar.verbose=true
             -Dsonar.test.exclusions=**/test/*
